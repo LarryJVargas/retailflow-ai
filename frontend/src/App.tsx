@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Sidebar, NavigationTab } from './components/layout/Sidebar';
 import { Header } from './components/layout/Header';
 import { KpiCards } from './components/dashboard/KpiCards';
@@ -13,8 +14,43 @@ import { Product, ProductCreate, ProductUpdate } from './types/product';
 import { InventorySummary, InventoryItem } from './types/inventory';
 import { InventoryAnalysisResponse } from './types/ai';
 
+
+const TAB_ROUTES: Record<NavigationTab, string> = {
+  dashboard: '/',
+  products: '/products',
+  critical: '/inventory/critical',
+  ai: '/ai-analysis',
+};
+
+const ROUTE_TABS: Record<string, NavigationTab> = {
+  '/': 'dashboard',
+  '/products': 'products',
+  '/inventory/critical': 'critical',
+  '/ai-analysis': 'ai',
+};
+
 export default function App() {
-  const [currentTab, setCurrentTab] = useState<NavigationTab>('dashboard');
+
+const location = useLocation();
+const navigate = useNavigate();
+
+const pathname = location.pathname.replace(/\/+$/, '') || '/';
+
+const currentTab: NavigationTab =
+  ROUTE_TABS[pathname] ?? 'dashboard';
+
+const setCurrentTab = (tab: NavigationTab) => {
+  if (pathname !== TAB_ROUTES[tab]) {
+    navigate(TAB_ROUTES[tab]);
+  }
+};
+
+useEffect(() => {
+  if (!Object.prototype.hasOwnProperty.call(ROUTE_TABS, pathname)) {
+    navigate('/', { replace: true });
+  }
+}, [pathname, navigate]);
+
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
 
   // Estados de datos
