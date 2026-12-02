@@ -216,3 +216,133 @@ def test_ai_analyze_inventory_missing_api_key_triggers_fallback(client: TestClie
     assert data["source"] == "fallback"
     assert data["recommendations"][0]["sku"] == "LEN-001"
     assert data["recommendations"][0]["suggested_quantity"] == 5
+
+def test_gemini_client_uses_explicit_http_options(
+    client: TestClient,
+) -> None:
+    """Verify the configured timeout and retry policy."""
+
+    created = client.post(
+        "/products",
+        json={
+            "name": "HTTP Options Test",
+            "sku": "HTTP-001",
+            "category": "Test",
+            "price": 10.0,
+            "stock": 0,
+            "minimum_stock": 5,
+        },
+    )
+
+    assert created.status_code == 201
+
+    payload = {
+        "summary": "Inventory requires replenishment.",
+        "recommendations": [
+            {
+                "sku": "HTTP-001",
+                "explanation": "Product is out of stock.",
+                "priority": "CRITICAL",
+                "suggested_quantity": 5,
+            }
+        ],
+    }
+
+    with patch("google.genai.Client") as mock_client:
+        generate = (
+            mock_client.return_value.models.generate_content
+        )
+
+        generate.return_value.text = json.dumps(payload)
+
+        response = client.post("/ai/analyze-inventory")
+
+        mock_client.assert_called_once()
+        generate.assert_called_once()
+
+        options = mock_client.call_args.kwargs["http_options"]
+
+        assert options.timeout == 20_000
+        assert options.retry_options is not None
+        assert options.retry_options.attempts == 1
+
+    assert response.status_code == 200
+    assert response.json()["source"] == "gemini"
+
+
+@pytest.mark.parametrize(
+    "invalid_field",
+    [
+        "oversized_explanation",
+        "oversized_summary",
+        "missing_summary",
+    ],
+)
+def test_invalid_gemini_schema_triggers_fallback(
+    client: TestClient,
+    invalid_field: str,
+) -> None:
+    """Invalid AI responses must use deterministic fallback."""
+
+    created = client.post(
+        "/products",
+        json={
+            "name": "Schema Integration Test",
+            "sku": "SCHEMA-001",
+            "category": "Test",
+            "price": 10.0,
+            "stock": 0,
+            "minimum_stock": 5,
+        },
+    )
+
+    assert created.status_code == 201
+
+    payload = {
+        "summary": "Inventory requires replenishment.",
+        "recommendations": [
+            {
+                "sku": "SCHEMA-001",
+                "explanation": "Product is out of stock.",
+                "priority": "CRITICAL",
+                "suggested_quantity": 5,
+            }
+        ],
+    }
+
+    if invalid_field == "oversized_explanation":
+        payload["recommendations"][0]["explanation"] = (
+            "A" * 1001
+        )
+
+    elif invalid_field == "oversized_summary":
+        payload["summary"] = "A" * 2001
+
+    elif invalid_field == "missing_summary":
+        del payload["summary"]
+
+    with patch("google.genai.Client") as mock_client:
+        generate = (
+            mock_client.return_value.models.generate_content
+        )
+
+        generate.return_value.text = json.dumps(payload)
+
+        response = client.post("/ai/analyze-inventory")
+
+        generate.assert_called_once()
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["source"] == "fallback"
+    assert data["model_used"] is None
+    assert data["total_critical_products"] == 1
+    assert len(data["recommendations"]) == 1
+
+    recommendation = data["recommendations"][0]
+
+    assert recommendation["sku"] == "SCHEMA-001"
+    assert recommendation["suggested_quantity"] == 5
+    assert recommendation["priority"] == "CRITICAL"

@@ -1,5 +1,6 @@
 from functools import lru_cache
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import Field
 
 
 class Settings(BaseSettings):
@@ -17,6 +18,20 @@ class Settings(BaseSettings):
     rate_limit_write: str = "10/minute"    # POST y PATCH en /products
     rate_limit_delete: str = "5/minute"   # DELETE en /products
     rate_limit_ai: str = "3/minute"       # POST en /ai/analyze-inventory
+
+    # Public demo configuration
+    demo_mode: bool = False
+
+    demo_max_products: int = Field(
+        default=50,
+        ge=14,
+        le=500,
+    )
+
+    demo_ai_daily_limit: int = Field(
+        default=10,
+        ge=0,
+    )
 
     model_config = SettingsConfigDict(
         env_file=".env",

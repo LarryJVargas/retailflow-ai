@@ -1,5 +1,5 @@
 from datetime import datetime
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class ProductBase(BaseModel):
@@ -27,18 +27,22 @@ class ProductBase(BaseModel):
     price: float = Field(
         ...,
         ge=0.0,
+        le=999_999_999.99,
+        allow_inf_nan=False,
         description="Precio del producto (no negativo)",
         examples=[24.99],
     )
     stock: int = Field(
         default=0,
         ge=0,
+        le=1_000_000,
         description="Cantidad actual en inventario (no negativa)",
         examples=[50],
     )
     minimum_stock: int = Field(
         default=0,
         ge=0,
+        le=1_000_000,
         description="Nivel mínimo de stock sugerido para alerta de reposición (no negativo)",
         examples=[10],
     )
@@ -75,21 +79,43 @@ class ProductUpdate(BaseModel):
     price: float | None = Field(
         default=None,
         ge=0.0,
+        le=999_999_999.99,
+        allow_inf_nan=False,
         description="Precio del producto",
         examples=[29.99],
     )
     stock: int | None = Field(
         default=None,
         ge=0,
+        le=1_000_000,
         description="Stock actual",
         examples=[35],
     )
     minimum_stock: int | None = Field(
         default=None,
         ge=0,
+        le=1_000_000,
         description="Stock mínimo",
         examples=[5],
     )
+
+    @field_validator(
+        "name",
+        "sku",
+        "category",
+        "price",
+        "stock",
+        "minimum_stock",
+        mode="before",
+    )
+    @classmethod
+    def reject_explicit_null(cls, value):
+        """Reject explicit null values in partial updates."""
+        if value is None:
+            raise ValueError("Field cannot be null.")
+
+        return value
+
 
 
 class ProductResponse(ProductBase):

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Request, status
+from fastapi import APIRouter, Depends, Request, Response, status
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
@@ -26,6 +26,7 @@ router = APIRouter(prefix="/ai", tags=["AI Inventory Analysis"])
 @limiter.limit(lambda: get_settings().rate_limit_ai)
 def analyze_inventory_endpoint(
     request: Request,
+    response: Response,
     db: Session = Depends(get_db),
 ) -> InventoryAnalysisResponse:
     return ai_service.analyze_inventory(db)

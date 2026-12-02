@@ -10,7 +10,9 @@ from app.schemas.ai import (
     ProductRecommendation,
 )
 from app.schemas.inventory import InventoryItemResponse
+from app.services.ai_budget_service import reserve_ai_request
 from app.services.inventory_service import get_low_stock_products, get_out_of_stock_products
+
 
 logger = logging.getLogger(__name__)
 
@@ -35,7 +37,7 @@ def _build_fallback_analysis(critical_items: list[InventoryItemResponse]) -> Inv
             if ratio <= 0.5:
                 priority = PriorityLevel.HIGH
                 explanation = (
-                    f"Stock de '{item.name}' ({item.stock} u.) inferior al 50% del mínimo requerido "
+                    f"Stock de '{item.name}' ({item.stock} u.) igual o inferior al 50% del mínimo requerido "
                     f"({item.minimum_stock} u.). Alto riesgo de quiebre de inventario."
                 )
             else:
@@ -82,7 +84,8 @@ def analyze_inventory(db: Session) -> InventoryAnalysisResponse:
     1. Las cantidades finales son calculadas exclusivamente por el backend; Gemini solo sugiere priorización y contexto.
     2. Si Gemini inventa SKUs, modifica cantidades, devuelve JSON corrupto o arroja excepción de red/cuota,
        se retorna automáticamente una respuesta determinista (source='fallback').
-    3. Nunca se muta la base de datos SQLite durante este proceso.
+   3. No se modifican los productos del inventario.
+   En modo demo se registra el consumo diario de Gemini.
     """
     settings = get_settings()
 
@@ -114,7 +117,15 @@ def analyze_inventory(db: Session) -> InventoryAnalysisResponse:
         from google import genai
         from google.genai import types
 
-        client = genai.Client(api_key=settings.gemini_api_key)
+        client = genai.Client(
+            api_key=settings.gemini_api_key,
+            http_options=types.HttpOptions(
+                timeout=20_000,
+                retry_options=types.HttpRetryOptions(
+                    attempts=1,
+                ),
+            ),
+        )
 
         # Preparar payload mínimo necesario (sin datos personales ni sensibles)
         minimal_items = [
@@ -144,7 +155,15 @@ def analyze_inventory(db: Session) -> InventoryAnalysisResponse:
             "   - 'recommendations': Lista de objetos con 'sku', 'explanation', 'priority' y 'suggested_quantity'."
         )
 
+        # Reserve daily Gemini budget before the external call.
+        if not reserve_ai_request(db):
+            logger.info(
+                "Gemini budget unavailable. Using fallback."
+            )
+            return _build_fallback_analysis(critical_items)
+
         response = client.models.generate_content(
+
             model=settings.gemini_model,
             contents=prompt,
             config=types.GenerateContentConfig(

@@ -160,26 +160,37 @@ def test_ai_rate_limit_returns_429_when_exceeded(
 # Test de estructura de respuesta 429
 # ---------------------------------------------------------------------------
 
+
 def test_rate_limit_response_structure(
     client: TestClient,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Verifica que la respuesta 429 incluye el header Retry-After."""
+    """Verify the HTTP 429 response body and rate limit headers."""
     from app.config import get_settings
     from app.main import app
 
-    monkeypatch.setattr(get_settings(), "rate_limit_ai", "1/minute")
+    monkeypatch.setattr(
+        get_settings(), "rate_limit_ai", "1/minute"
+    )
     app.state.limiter.reset()
 
-    # Primera petición: dentro del límite
     r1 = client.post("/ai/analyze-inventory")
     assert r1.status_code == 200
 
-    # Segunda petición: supera el límite
     r2 = client.post("/ai/analyze-inventory")
     assert r2.status_code == 429
-    # SlowAPI incluye información del error en el cuerpo o headers
-    assert "error" in r2.json() or "detail" in r2.json() or r2.status_code == 429
+
+    assert "error" in r2.json() or "detail" in r2.json()
+
+    assert "Retry-After" in r2.headers
+    assert int(r2.headers["Retry-After"]) >= 0
+
+    assert "X-RateLimit-Limit" in r2.headers
+    assert "X-RateLimit-Remaining" in r2.headers
+    assert "X-RateLimit-Reset" in r2.headers
+
+    assert int(r2.headers["X-RateLimit-Limit"]) == 1
+    assert int(r2.headers["X-RateLimit-Remaining"]) == 0
 
 
 def test_patch_product_rate_limit_returns_429_when_exceeded(
@@ -215,21 +226,183 @@ def test_patch_product_rate_limit_returns_429_when_exceeded(
     assert r_patch_2.status_code == 429
 
 
-def test_rate_limit_respects_x_forwarded_for_proxy_header(
+
+def test_rate_limit_ignores_untrusted_forwarded_header(
     client: TestClient,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Verifica que el rate limiting distinga clientes detrás de un proxy mediante X-Forwarded-For."""
+    """Changing forwarded headers must not bypass rate limits."""
     from app.config import get_settings
     from app.main import app
 
-    monkeypatch.setattr(get_settings(), "rate_limit_ai", "1/minute")
+    monkeypatch.setattr(
+        get_settings(), "rate_limit_ai", "1/minute"
+    )
     app.state.limiter.reset()
 
-    r1 = client.post("/ai/analyze-inventory", headers={"X-Forwarded-For": "203.0.113.10, 10.0.0.1"})
-    r2 = client.post("/ai/analyze-inventory", headers={"X-Forwarded-For": "203.0.113.10, 10.0.0.1"})
-    r3 = client.post("/ai/analyze-inventory", headers={"X-Forwarded-For": "198.51.100.25, 10.0.0.1"})
+    r1 = client.post(
+        "/ai/analyze-inventory",
+        headers={"X-Forwarded-For": "203.0.113.10"},
+    )
+
+    r2 = client.post(
+        "/ai/analyze-inventory",
+        headers={"X-Forwarded-For": "198.51.100.25"},
+    )
+
+    r3 = client.post(
+        "/ai/analyze-inventory",
+        headers={"X-Forwarded-For": "192.0.2.50"},
+    )
+
+    r4 = client.post("/ai/analyze-inventory")
 
     assert r1.status_code == 200
     assert r2.status_code == 429
-    assert r3.status_code == 200
+    assert r3.status_code == 429
+    assert r4.status_code == 429
+
+
+def test_rate_limit_success_response_headers(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Successful responses expose the remaining request quota."""
+    from app.config import get_settings
+
+    monkeypatch.setattr(
+        get_settings(), "rate_limit_ai", "3/minute"
+    )
+
+    r1 = client.post("/ai/analyze-inventory")
+    r2 = client.post("/ai/analyze-inventory")
+
+    assert r1.status_code == 200
+    assert r2.status_code == 200
+
+    assert int(r1.headers["X-RateLimit-Limit"]) == 3
+    assert int(r1.headers["X-RateLimit-Remaining"]) == 2
+    assert int(r2.headers["X-RateLimit-Remaining"]) == 1
+
+
+def test_rate_limit_uses_asgi_client_address():
+    """The limiter uses the client address resolved by ASGI."""
+    from starlette.requests import Request
+    from app.limiter import get_real_ip
+
+    request = Request({
+        "type": "http",
+        "client": ("203.0.113.10", 12345),
+        "headers": [
+            (b"x-forwarded-for", b"198.51.100.25"),
+        ],
+    })
+
+    assert get_real_ip(request) == "203.0.113.10"
+
+
+def test_rate_limit_handles_missing_client_address():
+    """Missing client addresses share a conservative fallback key."""
+    from starlette.requests import Request
+    from app.limiter import get_real_ip
+
+    request = Request({
+        "type": "http",
+        "client": None,
+        "headers": [],
+    })
+
+    assert get_real_ip(request) == "unknown"
+
+def test_cors_exposes_rate_limit_headers(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Allowed browser origins can read rate limit headers."""
+
+    from app.config import get_settings
+
+    settings = get_settings()
+
+    monkeypatch.setattr(
+        settings,
+        "rate_limit_ai",
+        "1/minute",
+    )
+
+    origin = settings.parsed_cors_origins[0]
+
+    headers = {"Origin": origin}
+
+    first = client.post(
+        "/ai/analyze-inventory",
+        headers=headers,
+    )
+
+    second = client.post(
+        "/ai/analyze-inventory",
+        headers=headers,
+    )
+
+    assert first.status_code == 200
+    assert second.status_code == 429
+
+    expected_headers = {
+        "retry-after",
+        "x-ratelimit-limit",
+        "x-ratelimit-remaining",
+        "x-ratelimit-reset",
+    }
+
+    for response in (first, second):
+        assert (
+            response.headers["Access-Control-Allow-Origin"]
+            == origin
+        )
+
+        exposed_headers = {
+            header.strip().lower()
+            for header in response.headers[
+                "Access-Control-Expose-Headers"
+            ].split(",")
+        }
+
+        assert expected_headers.issubset(exposed_headers)
+
+    for header in expected_headers:
+        assert header in second.headers
+
+def test_cors_exposes_csv_content_disposition(
+    client: TestClient,
+) -> None:
+    """Allowed browser origins can read the CSV filename."""
+    from app.config import get_settings
+
+    origin = get_settings().parsed_cors_origins[0]
+
+    response = client.get(
+        "/inventory/report",
+        headers={"Origin": origin},
+    )
+
+    assert response.status_code == 200
+
+    assert (
+        response.headers["Access-Control-Allow-Origin"]
+        == origin
+    )
+
+    exposed_headers = {
+        header.strip().lower()
+        for header in response.headers[
+            "Access-Control-Expose-Headers"
+        ].split(",")
+    }
+
+    assert "content-disposition" in exposed_headers
+    assert "content-disposition" in response.headers
+
+    disposition = response.headers["Content-Disposition"]
+
+    assert "attachment" in disposition.lower()
+    assert ".csv" in disposition.lower()
