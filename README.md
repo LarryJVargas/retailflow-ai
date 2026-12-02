@@ -1,356 +1,604 @@
-# RetailFlow AI - Sistema Full Stack de Gestión Inteligente de Inventario
 
-[![Python 3.12](https://img.shields.io/badge/Python-3.12.2-blue.svg?logo=python&logoColor=white)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.165.0-009688.svg?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![React 18](https://img.shields.io/badge/React-18.3.1-61DAFB.svg?logo=react&logoColor=black)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.7.3-3178C6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Vite](https://img.shields.io/badge/Vite-6.1.0-646CFF.svg?logo=vite&logoColor=white)](https://vitejs.dev/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4.17-38B2AC.svg?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
-[![SQLAlchemy 2.0](https://img.shields.io/badge/SQLAlchemy-2.1.9-red.svg?logo=sqlalchemy&logoColor=white)](https://www.sqlalchemy.org/)
-[![Google Gemini API](https://img.shields.io/badge/Google%20GenAI-gemini--3.5--flash-8E24AA.svg?logo=google&logoColor=white)](https://ai.google.dev/)
-[![Tests Passing](https://img.shields.io/badge/Pytest-36%2F36%20Passed-brightgreen.svg?logo=pytest&logoColor=white)](docs/TESTING.md)
+# RetailFlow AI — Intelligent Inventory Management
 
-**RetailFlow AI** es una plataforma Full Stack de gestión inteligente de inventario y optimización de abastecimiento para el sector retail. Diseñada con un enfoque de arquitectura híbrida y defensiva, combina el cálculo determinista de reglas de inventario en Python con la capacidad analítica y contextual de **Google Gemini API** (`gemini-3.5-flash`), incorporando mitigación de alucinaciones mediante validaciones en el backend y un mecanismo de fallback determinista.
+![Version](https://img.shields.io/badge/Version-1.0.0-blue)
+![Python](https://img.shields.io/badge/Python-3.12-blue?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi)
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react)
+![TypeScript](https://img.shields.io/badge/TypeScript-Frontend-3178C6?logo=typescript)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql)
+![Gemini](https://img.shields.io/badge/Google-Gemini_AI-8E24AA?logo=google)
+![Tests](https://img.shields.io/badge/Pytest-123%2F123_passed-brightgreen?logo=pytest)
+![Frontend QA](https://img.shields.io/badge/Frontend_QA-116%2F116_passed-brightgreen)
 
----
+**RetailFlow AI** es una aplicación Full Stack de gestión inteligente de inventario y optimización de abastecimiento para el sector retail.
 
-## 🏬 Propósito y Problema de Negocio en Retail
+Combina reglas de negocio deterministas con inteligencia artificial generativa para identificar productos críticos, calcular cantidades de reposición y generar recomendaciones operativas contextualizadas.
 
-En la gestión de inventarios para supermercados, hipermercados y cadenas de consumo masivo, el descalce entre la demanda y el stock disponible genera dos contingencias de alto impacto operativo:
-1. **Quiebre de Stock en Góndola (*Stockout*):** Falta física de producto que causa pérdida directa de ingresos, insatisfacción del consumidor y daño a la fidelidad del cliente.
-2. **Sobrestock y Capital Inmovilizado:** Exceso de mercadería en depósitos de sucursal que satura el espacio físico, eleva el riesgo de mermas/vencimientos e inmoviliza capital operativo.
+El proyecto integra desarrollo frontend y backend, persistencia relacional, inteligencia artificial, controles de concurrencia, seguridad defensiva y aseguramiento de calidad de software.
 
-**RetailFlow AI** aborda este desafío a través de una **arquitectura Full Stack híbrida y defensiva**:
-- **Cálculo Determinista Backend:** Las cantidades sugeridas de reposición se calculan exclusivamente mediante reglas deterministas en el backend:
-  $$\text{suggested\_restock} = \max(\text{minimum\_stock} - \text{stock}, 0)$$
-  La IA no define ni modifica las cantidades finales.
-- **Análisis Contextual con IA:** **Google Gemini API** (`gemini-3.5-flash`) aporta contextualización operativa y prioriza la urgencia de reposición (`CRITICAL`, `HIGH`, `MEDIUM`, `LOW`).
-- **Resiliencia Operativa:** Ante contingencias de red, límites de cuota o respuestas no válidas de la IA, el sistema activa automáticamente un **fallback determinista** local con `source="fallback"`.
-- **Frontend SaaS Reactivo:** Dashboard y panel de control de inventario construido con React, Vite, TypeScript y Tailwind CSS.
+## Demo online
 
----
+| Recurso | Enlace |
+|---|---|
+| Aplicación web | [Live Demo](https://retailflow-ai-steel.vercel.app) |
+| API REST | [Swagger UI](https://retailflow-ai-api.onrender.com/docs) |
+| Documentación API | [ReDoc](https://retailflow-ai-api.onrender.com/redoc) |
+| Estado del backend | [Health Check](https://retailflow-ai-api.onrender.com/health) |
 
-## 📸 Capturas de Pantalla de la Aplicación
+> El backend utiliza una instancia gratuita de Render. La primera solicitud después de un período de inactividad puede experimentar una demora debido al cold start.
 
-> Las capturas reales de la interfaz se almacenan en el directorio [`docs/screenshots/`](docs/screenshots/). A continuación se presenta el mapeo de vistas implementadas:
+> **Estado de v1.0.0:** release en preparación. Las mejoras de seguridad, modo demo y concurrencia fueron validadas localmente. La regresión integral local fue completada satisfactoriamente. El despliegue y la validación de estas mejoras en producción permanecen pendientes.
 
-| Vista | Descripción de la Interfaz | Ubicación de Captura |
-| :--- | :--- | :--- |
-| **Dashboard Principal** | Tarjetas de indicadores cuantitativos (Total, Saludables, Bajo Stock, Agotados) y alerta operativa de reaprovisionamiento. | `docs/screenshots/01_dashboard.png` |
-| **Catálogo de Productos** | Tabla de productos con badges de estado, búsqueda en tiempo real, filtros por categoría/estado y acciones CRUD. | `docs/screenshots/02_catalogo_productos.png` |
-| **Inventario Crítico** | Vista dividida de artículos agotados y con bajo stock con columna de reposición calculada por el backend. | `docs/screenshots/03_inventario_critico.png` |
-| **Análisis Gemini AI** | Panel de diagnóstico con badge de procedencia (`Gemini AI` vs `Fallback`), resumen ejecutivo y tarjetas de recomendación priorizadas. | `docs/screenshots/04_analisis_gemini.png` |
+## Problema de negocio
 
----
+La gestión de inventarios en comercios minoristas presenta desafíos relacionados con los faltantes de productos (stockout) y el exceso de mercadería (sobrestock).
 
-## 🛠️ Stack Tecnológico Completo
+RetailFlow AI aborda principalmente la detección de faltantes y la priorización de reposiciones mediante indicadores operativos, reglas de negocio y análisis contextual asistido por IA.
 
-### Frontend
-- **React 18.3.1 + TypeScript 5.7.3:** Tipado estricto para componentes, DTOs y llamadas API.
-- **Vite 6.1.0:** Entorno de desarrollo y empaquetador con soporte HMR y compilación de producción optimizada.
-- **Tailwind CSS 3.4.17:** Diseño de interfaz SaaS responsivo (desktop, tablet y móvil).
-- **Lucide React 0.475.0:** Iconografía profesional para retail y métricas.
-- **Fetch API nativo:** Cliente HTTP centralizado sin dependencias pesadas innecesarias.
+Las cantidades sugeridas se calculan en el backend:
 
-### Backend
-- **Python 3.12.2:** Entorno de ejecución de última generación con tipado fuerte.
-- **FastAPI 0.165.0:** API REST asíncrona, validación automática mediante Pydantic v2 y documentación OpenAPI interactiva.
-- **SQLAlchemy 2.1.9:** ORM declarativo moderno (`Mapped`, `mapped_column`, consultas tipadas `select()`).
-- **SQLite / PostgreSQL (`psycopg2-binary`):** Base de datos SQLite (`retailflow.db`) por defecto para desarrollo local y compatibilidad con PostgreSQL (Supabase) mediante `DATABASE_URL` para producción.
-- **SlowAPI:** Protección mediante *rate limiting* por IP configurable por variables de entorno (`HTTP 429`), con soporte para encabezados `X-Forwarded-For` detrás de proxies reversos.
-- **Google GenAI SDK (`google-genai`):** Cliente oficial de Google para inferencia con el modelo `gemini-3.5-flash`.
-- **Pydantic v2 & Pydantic-Settings:** Validación exhaustiva de contratos y configuración segura de variables de entorno.
-- **Pytest 9.2.0 + HTTPX:** 36 pruebas automatizadas sobre base de datos en memoria (`sqlite:///:memory:`) con `StaticPool`, mocks de IA y pruebas de rate limiting.
+$$
+suggested\_restock = \max(minimum\_stock - stock, 0)
+$$
 
----
+Gemini complementa las reglas deterministas con explicaciones y recomendaciones priorizadas, sin modificar directamente el inventario.
 
-## 📐 Arquitectura Full Stack y Comunicación
+## Funcionalidades principales
 
+### Gestión de productos
+
+- Operaciones CRUD mediante API REST.
+- Validación de SKUs únicos.
+- Búsqueda por nombre o SKU.
+- Filtros por categoría y estado de inventario.
+- Validaciones de campos y límites numéricos.
+- Manejo contextual de errores HTTP.
+
+### Dashboard e inventario
+
+- Indicadores de productos totales, saludables, con bajo stock y agotados.
+- Identificación de productos críticos.
+- Cálculo automático de cantidades de reposición.
+- Exportación de reportes CSV.
+
+### Inteligencia artificial
+
+- Integración con Google Gemini API.
+- Resumen ejecutivo del inventario crítico.
+- Recomendaciones de reposición priorizadas.
+- Validación estructural y semántica de respuestas.
+- Rechazo de SKUs inventados y cantidades inconsistentes.
+- Fallback determinista ante errores, falta de credenciales o presupuesto agotado.
+
+### Experiencia de usuario
+
+- Interfaz responsive para desktop, tablet y móvil.
+- Navegación SPA con persistencia de la vista al recargar.
+- Formularios con validaciones y estados de carga.
+- Prevención de operaciones duplicadas.
+- Confirmación de operaciones destructivas.
+- Invalidación de análisis obsoletos.
+- Visualización de restricciones del modo demo.
+
+## Capturas de pantalla
+
+### Dashboard de inventario
+
+![Dashboard](docs/screenshots/Dashboard_general.png)
+
+### Catálogo de productos
+
+![Catálogo](docs/screenshots/Catalogo_productos.png)
+
+### Inventario crítico
+
+![Inventario crítico](docs/screenshots/Inventario_cr%C3%ADtico.png)
+
+### Análisis inteligente con Gemini
+
+![Gemini AI](docs/screenshots/An%C3%A1lisis_%20Gemini%20_AI.png)
+
+### Evidencias adicionales
+
+- [Formulario de producto](docs/screenshots/Formulario_de_producto.png)
+- [Swagger UI](docs/screenshots/Swagger_UI.png)
+- [Ejecución de pruebas](docs/screenshots/Pytest.png)
+
+## Stack tecnológico
+
+| Capa | Tecnologías |
+|---|---|
+| Frontend | React 18, TypeScript, Vite, React Router 7 |
+| UI | Tailwind CSS, Lucide React |
+| Cliente HTTP | Fetch API |
+| Backend | Python 3.12, FastAPI, Uvicorn |
+| ORM | SQLAlchemy |
+| Validación | Pydantic v2, Pydantic Settings |
+| Base de datos local | SQLite |
+| Base de datos de producción | PostgreSQL / Supabase |
+| Inteligencia artificial | Google GenAI SDK, Gemini API |
+| Rate limiting | SlowAPI |
+| Testing | Pytest, HTTPX, unittest.mock |
+| Pruebas de concurrencia | PostgreSQL 16, Docker |
+| Hosting | Vercel, Render |
+| Control de versiones | Git, GitHub |
+
+## Arquitectura
+
+```mermaid
+flowchart TD
+    U[Usuario] --> F[React + TypeScript / Vercel]
+    F -->|HTTPS / REST| A[FastAPI / Render]
+
+    A --> R[Routers REST]
+    R --> D[Demo Protection]
+    R --> I[Inventory Service]
+    R --> AI[AI Service]
+    R --> CSV[Report Service]
+
+    D --> DB[(SQLite local / PostgreSQL producción)]
+    I --> DB
+    CSV --> DB
+
+    AI --> I
+    AI --> B[AI Budget Service]
+    B --> DB
+    AI -->|Intento autorizado| G[Google Gemini API]
+
+    G --> V[Validación de respuesta]
+    V -->|Respuesta válida| RES[Recomendaciones]
+    V -->|Respuesta inválida| FB[Fallback determinista]
+    G -->|Error| FB
+    AI -->|Sin presupuesto o credenciales| FB
+    FB --> RES
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                    Frontend (React + Vite)                  │
-│                     http://localhost:5173                   │
-│                                                             │
-│   Dashboard  •  Catálogo  •  Inventario Crítico  •  Gemini  │
-└──────────────────────────────┬──────────────────────────────┘
-                               │ HTTP / JSON (Fetch API)
-                               │ CORS Permitido: [5173, 3000]
-                               ▼
-┌─────────────────────────────────────────────────────────────┐
-│                   Backend (FastAPI + Uvicorn)               │
-│                     http://localhost:8000                   │
-│                                                             │
-│  [Routers] ──► [Services Layer] ──► [Pydantic v2 Schemas]   │
-└──────────────┬──────────────────────────────┬───────────────┘
-               │                              │
-               │ SQLAlchemy 2.0 ORM           │ google-genai SDK
-               ▼                              ▼
-┌──────────────────────────────┐  ┌───────────────────────────┐
-│  SQLite (local) / PostgreSQL │  │   Google Gemini API       │
-│      Catálogo e Inventario   │  │    (gemini-3.5-flash)     │
-└──────────────────────────────┘  └───────────────────────────┘
-```
 
-El flujo de comunicación respeta las siguientes premisas:
-1. **Frontend Desacoplado:** El cliente web consume la URL del backend a través de `VITE_API_BASE_URL`.
-2. **CORS Configurable:** FastAPI autoriza los orígenes definidos dinámicamente mediante la variable de entorno `CORS_ORIGINS` (incluyendo puertos locales por defecto).
-3. **Rate Limiting y Resiliencia:** `SlowAPI` limita las operaciones de escritura (`POST`, `PATCH`, `DELETE`) y de análisis IA por IP para proteger la demo pública.
-4. **Cero Exposición de Secretos:** `GEMINI_API_KEY` reside exclusivamente en el archivo `.env` (o variables de entorno del hosting) y **nunca** se envía al frontend ni a logs.
-5. **Mitigación de Alucinaciones mediante Validaciones:** El backend intercepta la respuesta de Gemini, verifica la existencia de SKUs, rechaza duplicados y audita que las cantidades sugeridas coincidan exactamente con el cálculo del backend antes de entregarlas al frontend.
+El frontend consume la API mediante una URL configurable. El backend concentra las reglas de negocio, la validación, el acceso a datos y la integración con servicios externos.
 
-Para un análisis técnico profundo de las capas, consulta [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+La arquitectura utiliza SQLite para desarrollo local y PostgreSQL mediante Supabase para producción.
 
----
+Más información en [ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## 💻 Instalación y Puesta en Marcha
+## Modo demo público
 
-### Requisitos Previos
-- **Python 3.12.x** y **Node.js 20+ / 24+** instalados en el sistema.
-- **Git** para clonar el repositorio.
+La versión 1.0.0 incorpora un modo demo configurable para proteger los datos originales y limitar el consumo de recursos.
 
----
+| Control | Configuración de referencia |
+|---|---|
+| Productos originales protegidos | 14 SKUs |
+| Capacidad máxima del catálogo | 50 productos |
+| Espacios iniciales disponibles | 36 |
+| Presupuesto diario de Gemini | 10 intentos |
+| Reinicio del presupuesto | 00:00 UTC |
+| Fallback determinista | Disponible |
+| Autenticación | No requerida |
+| Catálogo | Compartido entre visitantes |
 
-### Paso 1: Clonar el Repositorio
+Cuando el modo demo está activo, los visitantes pueden crear, editar y eliminar productos de prueba, sujetos a las restricciones del sistema.
+
+Los productos originales están protegidos contra modificaciones y eliminaciones a través de la API.
+
+El endpoint `GET /demo/status` informa las restricciones, la ocupación del catálogo y el presupuesto disponible mediante una respuesta sin almacenamiento en caché.
+
+**No ingresar información personal, confidencial ni datos comerciales reales en la demostración pública.**
+
+## Seguridad y resiliencia
+
+### Protección de recursos
+
+- Restricción de unicidad de SKU en la base de datos.
+- Protección de productos originales y SKUs reservados.
+- Capacidad máxima configurable del catálogo.
+- Validación de entradas mediante Pydantic.
+- Rechazo de valores numéricos fuera de rango y precios no finitos.
+- Rechazo de valores null explícitos en actualizaciones parciales.
+
+### Control de concurrencia
+
+En PostgreSQL, el sistema utiliza un advisory lock transaccional para serializar las creaciones sujetas al límite del catálogo.
+
+El presupuesto diario de IA utiliza un UPSERT condicional y atómico para evitar superar el límite ante solicitudes simultáneas.
+
+Ambos mecanismos fueron verificados mediante pruebas de integración contra PostgreSQL 16.
+
+SQLite se utiliza para desarrollo y pruebas funcionales, sin atribuirle las mismas garantías de concurrencia del catálogo.
+
+### Rate limiting
+
+| Operación | Límite predeterminado |
+|---|---|
+| Creación y actualización | 10/minute |
+| Eliminación | 5/minute |
+| Análisis de IA | 3/minute |
+
+El backend utiliza la dirección ASGI del cliente y no confía directamente en encabezados X-Forwarded-For proporcionados por el usuario.
+
+En Render se deshabilitó el procesamiento de proxy headers después de detectar que podían manipularse las direcciones reenviadas.
+
+Como consecuencia, los visitantes pueden compartir los límites de frecuencia asociados al proxy local.
+
+Los contadores de SlowAPI se almacenan en memoria y se reinician con el proceso.
+
+### Resiliencia del frontend
+
+- Timeout general de 90 segundos.
+- Timeout de análisis de IA de 120 segundos.
+- Manejo de errores de conexión y respuestas HTTP.
+- Interpretación del encabezado Retry-After.
+- Prevención de envíos duplicados.
+- Descarte de respuestas de análisis obsoletas.
+
+Los timeouts cancelan la espera del cliente, pero no garantizan la interrupción del procesamiento en el servidor.
+
+### Credenciales y CORS
+
+Las credenciales se almacenan en variables de entorno del backend. La clave de Gemini no se incluye en el frontend.
+
+Los orígenes CORS se configuran mediante una allowlist. CORS no sustituye la autenticación ni impide solicitudes HTTP directas.
+
+Más información en [SECURITY.md](docs/SECURITY.md).
+
+## Estrategia de inteligencia artificial
+
+El análisis sigue un enfoque híbrido:
+
+1. Identificar productos críticos.
+2. Calcular cantidades de reposición mediante reglas deterministas.
+3. Verificar la disponibilidad de credenciales.
+4. Reservar presupuesto diario en modo demo.
+5. Solicitar análisis contextual a Gemini.
+6. Validar la estructura y consistencia de la respuesta.
+7. Entregar recomendaciones válidas o utilizar el fallback determinista.
+
+El presupuesto se registra en la tabla `ai_usage`, identificada por fecha UTC.
+
+Cada intento reservado se contabiliza antes de llamar al proveedor. Los intentos fallidos también consumen presupuesto.
+
+El contador persiste mientras se conserve la base de datos y controla intentos iniciados por la aplicación, no el consumo exacto de tokens ni la facturación del proveedor.
+
+El fallback mantiene disponible el análisis cuando Gemini no puede utilizarse. La respuesta identifica su origen mediante el campo `source`, con valores `gemini` o `fallback`.
+
+El análisis no modifica los productos del catálogo.
+
+Más información en [AI_USAGE.md](docs/AI_USAGE.md).
+
+## Testing y aseguramiento de calidad
+
+El proyecto combina pruebas automatizadas del backend, pruebas de concurrencia en PostgreSQL y validaciones manuales del frontend.
+
+### Resultados de validación
+
+| Validación | Resultado |
+|---|---|
+| Suite automatizada actual | 123/123 PASS |
+| Regresión integral definitiva local | 123/123 PASS |
+| Concurrencia PostgreSQL 16 | 7/7 PASS |
+| Pruebas funcionales frontend | 21/21 PASS |
+| Verificaciones responsive | 36/36 PASS |
+| Verificaciones de timeout | 2/2 PASS |
+| Regresión QA-18A | 13/13 PASS |
+| Regresión React Router | 44/44 PASS |
+| Total de verificaciones frontend, incluyendo regresiones | 116/116 PASS |
+| Production build | PASS |
+| Git whitespace check | PASS |
+
+Los resultados de concurrencia corresponden a una ejecución anterior validada. La regresión definitiva de la suite actual se realizará antes del despliegue.
+
+### Áreas verificadas
+
+- Operaciones CRUD y validaciones de datos.
+- Clasificación de inventario y reportes CSV.
+- Protección de productos originales y capacidad del catálogo.
+- Presupuesto diario de IA y persistencia.
+- Validación de respuestas de Gemini y fallback.
+- Rate limiting, CORS y encabezados no confiables.
+- Concurrencia y rollback en PostgreSQL.
+- Navegación, formularios y sincronización de estados.
+- Manejo de errores y recuperación de conexión.
+
+### Responsive testing
+
+| Resolución | Resultado |
+|---|---|
+| Desktop — 1280 × 800 | 12/12 PASS |
+| Tablet — 768 × 1024 | 12/12 PASS |
+| Mobile — 375 × 812 | 12/12 PASS |
+
+Las verificaciones responsive se realizaron mediante emulación de dispositivos en el navegador.
+
+Los timeouts se comprobaron mediante una simulación controlada de fetch utilizando el módulo real del cliente HTTP.
+
+### Ejecutar pruebas automatizadas
+
+Desde la raíz del proyecto, con el entorno virtual activo:
 
 ```bash
-git clone https://github.com/<tu-usuario>/retailflow-ai.git
+python -m pytest -v --tb=short
+```
+
+Las pruebas de concurrencia requieren `TEST_POSTGRES_URL` apuntando a una base PostgreSQL de pruebas aislada.
+
+```bash
+python -m pytest tests/test_postgres_concurrency.py -v --tb=short
+```
+
+Nunca utilizar la base de datos de producción para ejecutar estas pruebas.
+
+### Compilar el frontend
+
+```bash
+cd frontend
+npm run build
+```
+
+El build ejecuta la verificación de tipos de TypeScript y el empaquetado de producción de Vite.
+
+Más información en [TESTING.md](docs/TESTING.md).
+
+## Instalación local
+
+### Requisitos
+
+- Python 3.12.
+- Node.js 20 o superior, compatible con Vite y React Router 7. Entorno verificado: Node.js 24.12.0 y npm 11.6.2.
+- Git.
+- Docker Desktop (opcional, para pruebas PostgreSQL).
+- API key de Gemini (opcional).
+
+### 1. Clonar el repositorio
+
+```bash
+git clone https://github.com/LarryJVargas/retailflow-ai.git
 cd retailflow-ai
 ```
 
----
+### 2. Configurar el backend
 
-### Paso 2: Configurar e Iniciar el Backend
+Windows (PowerShell):
 
-1. Crear y activar el entorno virtual de Python:
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+Copy-Item .env.example .env
+```
 
-   **En Windows (PowerShell):**
-   ```powershell
-   python -m venv .venv
-   .\.venv\Scripts\Activate.ps1
-   ```
-   *(Si PowerShell restringe la ejecución de scripts en tu equipo, habilítala para la sesión actual con: `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope Process`)*.
+Linux / macOS:
 
-   **En Linux / macOS (Bash/Zsh):**
-   ```bash
-   python3 -m venv .venv
-   source .venv/bin/activate
-   ```
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+cp .env.example .env
+```
 
-2. Instalar dependencias del backend:
-   ```bash
-   pip install -r requirements.txt
-   ```
+### 3. Configurar las variables de entorno
 
-3. Configurar variables de entorno del backend:
-   - En Windows (PowerShell): `Copy-Item .env.example .env`
-   - En Linux / macOS: `cp .env.example .env`
+Configuración local de referencia:
 
-   Editar el archivo `.env` resultante para configurar tu clave de Gemini:
-   ```env
-   APP_NAME="RetailFlow AI"
-   APP_ENV="development"
-   DEBUG=True
-   DATABASE_URL="sqlite:///./retailflow.db"
+```env
+APP_NAME="RetailFlow AI"
+APP_ENV="development"
+DEBUG=True
 
-   # Gemini AI Configuration
-   GEMINI_API_KEY=""
-   GEMINI_MODEL="gemini-3.5-flash"
-   ```
-   *(Nota: Si `GEMINI_API_KEY` se deja vacía o sin configurar, el sistema operará automáticamente utilizando el motor de fallback determinista local sin arrojar errores).*
+DATABASE_URL="sqlite:///./retailflow.db"
 
-4. Iniciar el servidor FastAPI (Uvicorn):
-   ```bash
-   uvicorn app.main:app --reload --port 8000
-   ```
-   - API Base: `http://localhost:8000`
-   - Documentación Interactiva Swagger UI: `http://localhost:8000/docs`
-   - ReDoc: `http://localhost:8000/redoc`
+GEMINI_API_KEY=""
+GEMINI_MODEL="gemini-3.5-flash"
 
----
+CORS_ORIGINS="http://localhost:5173,http://127.0.0.1:5173"
 
-### Paso 3: Configurar e Iniciar el Frontend
+RATE_LIMIT_WRITE="10/minute"
+RATE_LIMIT_DELETE="5/minute"
+RATE_LIMIT_AI="3/minute"
 
-1. Abrir **otra terminal** y posicionarse en la carpeta `frontend/`:
-   ```bash
-   cd frontend
-   ```
+DEMO_MODE=true
+DEMO_MAX_PRODUCTS=50
+DEMO_AI_DAILY_LIMIT=10
+```
 
-2. Instalar dependencias de Node.js:
-   ```bash
-   npm install
-   ```
+Sin una API key válida, el sistema funciona mediante el motor determinista.
 
-3. Configurar variables de entorno del frontend:
-   - En Windows (PowerShell): `Copy-Item .env.example .env`
-   - En Linux / macOS: `cp .env.example .env`
+Para utilizar Gemini, configurar una clave válida y un modelo disponible para la cuenta del proveedor.
 
-   *(Contenido por defecto en `.env`: `VITE_API_BASE_URL=http://localhost:8000`)*.
+No incluir archivos `.env` ni credenciales reales en Git.
 
-4. Iniciar el servidor de desarrollo de Vite:
-   ```bash
-   npm run dev
-   ```
-   - Abrir en el navegador: **`http://localhost:5173`**
+### 4. Inicializar el catálogo
 
-5. (Opcional) Compilar para producción:
-   ```bash
-   npm run build
-   ```
-
----
-
-## 📌 Tabla de Endpoints de la API
-
-### Catálogo y CRUD (`/products`)
-| Método | Endpoint | Descripción | Códigos HTTP |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/health` | Chequeo de estado y ambiente de la aplicación | `200` |
-| `GET` | `/products` | Listado paginado de productos (`skip`, `limit`) | `200` |
-| `GET` | `/products/{id}` | Obtención de detalle de un producto por ID | `200`, `404` |
-| `POST` | `/products` | Creación de producto (valida SKU único y valores no negativos) | `201`, `409`, `422` |
-| `PATCH` | `/products/{id}` | Actualización parcial de atributos de producto | `200`, `404`, `409`, `422` |
-| `DELETE` | `/products/{id}` | Eliminación física de un producto | `204`, `404` |
-
-### Control de Inventario (`/inventory`)
-| Método | Endpoint | Descripción | Códigos HTTP |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/inventory/summary` | Resumen cuantitativo del inventario (categorías mutuamente excluyentes) | `200` |
-| `GET` | `/inventory/low-stock` | Productos con existencia positiva pero inferior al mínimo | `200` |
-| `GET` | `/inventory/out-of-stock` | Productos con stock agotado (`stock == 0`) | `200` |
-| `GET` | `/inventory/report` | Descarga de archivo CSV con productos críticos | `200` |
-
-### Análisis Inteligente con IA (`/ai`)
-| Método | Endpoint | Descripción | Códigos HTTP |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/ai/analyze-inventory` | Análisis de inventario crítico mediante Gemini o Fallback Determinista | `200`, `429` |
-
-*(Nota: Los endpoints `POST /products`, `PATCH /products/{id}`, `DELETE /products/{id}` y `POST /ai/analyze-inventory` pueden responder `429 Too Many Requests` si se supera la tasa configurada en SlowAPI).*
-
----
-
-## 🚀 Preparación para Despliegue en Producción
-
-El repositorio incluye la configuración necesaria para desplegar la aplicación en arquitectura separada (pendiente de provisión en plataformas externas):
-
-| Capa | Plataforma Objetivo | Configuración Clave |
-| :--- | :--- | :--- |
-| **Frontend** | Vercel | Root Directory: `frontend` · `frontend/vercel.json` (rewrites SPA) · `VITE_API_BASE_URL` |
-| **Backend** | Render | `uvicorn app.main:app --host 0.0.0.0 --port $PORT` · `CORS_ORIGINS`, `GEMINI_API_KEY`, `RATE_LIMIT_*` |
-| **Base de Datos** | Supabase (PostgreSQL) | `DATABASE_URL` con Session Pooler (`?sslmode=require`), normalización automática a `postgresql+psycopg2://` y `pool_pre_ping` |
-
-Para poblar inicialmente la base de datos (local o PostgreSQL) con 14 productos de demostración de forma idempotente:
 ```bash
 python scripts/seed_data.py
 ```
-*(En Linux/macOS: `python3 scripts/seed_data.py`)*. Consulta el detalle operativo completo en [docs/RUNBOOK.md](docs/RUNBOOK.md).
 
----
+El script incorpora los 14 productos originales de demostración de forma idempotente.
 
-## 🤖 Ejemplo de Análisis de Inventario
+### 5. Iniciar el backend
 
-### Respuesta Exitosa vía Gemini (`gemini-3.5-flash`)
-```json
-{
-  "source": "gemini",
-  "model_used": "gemini-3.5-flash",
-  "summary": "Se detectaron 2 artículos críticos con riesgo inminente de quiebre en góndola. Se sugiere reposición inmediata de productos básicos de alta rotación.",
-  "total_critical_products": 2,
-  "recommendations": [
-    {
-      "sku": "LECHE-ENT-001",
-      "explanation": "Artículo de primera necesidad totalmente agotado. Pérdida inmediata de ventas y daño a la experiencia del cliente.",
-      "priority": "CRITICAL",
-      "suggested_quantity": 20
-    },
-    {
-      "sku": "ARROZ-LAR-002",
-      "explanation": "Stock por debajo del 30% del nivel mínimo de seguridad. Reposición preventiva recomendada antes del próximo turno pico.",
-      "priority": "HIGH",
-      "suggested_quantity": 8
-    }
-  ]
-}
-```
-
-### Respuesta con Fallback Determinista (Sin API Key o contingencia)
-```json
-{
-  "source": "fallback",
-  "model_used": null,
-  "summary": "Análisis determinista generado por motor de reglas del sistema para 2 productos en estado crítico.",
-  "total_critical_products": 2,
-  "recommendations": [
-    {
-      "sku": "LECHE-ENT-001",
-      "explanation": "Producto 'Leche Entera 1L' totalmente agotado. Reposición urgente requerida para reanudar disponibilidad comercial.",
-      "priority": "CRITICAL",
-      "suggested_quantity": 20
-    },
-    {
-      "sku": "ARROZ-LAR-002",
-      "explanation": "Stock de 'Arroz Largo Fino 1kg' (2 u.) inferior al 50% del mínimo requerido (10 u.). Alto riesgo de quiebre de inventario.",
-      "priority": "HIGH",
-      "suggested_quantity": 8
-    }
-  ]
-}
-```
-
----
-
-## 🧪 Ejecución de Pruebas Automatizadas
-
-La suite cuenta con **36 pruebas unitarias e integradoras** ejecutables con Pytest desde la raíz del proyecto (con el entorno virtual activo):
-
-**En Windows (PowerShell):**
-```powershell
-.\.venv\Scripts\Activate.ps1
-pytest -v
-```
-
-**En Linux / macOS:**
 ```bash
-source .venv/bin/activate
-pytest -v
+python -m uvicorn app.main:app --reload --port 8000
 ```
 
-- **4 pruebas en `test_config.py`:** Normalización de `DATABASE_URL` (`postgres://` y `postgresql://` → `postgresql+psycopg2://`) y parsing de `CORS_ORIGINS`.
-- **1 prueba en `test_health.py`:** Verificación de salud y configuración.
-- **12 pruebas en `test_products.py`:** CRUD completo, unicidad de SKU, códigos 404, 409 y validaciones Pydantic 422.
-- **4 pruebas en `test_inventory.py`:** Métricas mutuamente excluyentes, bordes con `minimum_stock = 0`, reporte CSV y guardado en disco.
-- **7 pruebas en `test_ai.py`:** Simulación de respuestas exitosas con mocks, detección de JSON inválido, rechazo de SKUs inventados, detección de cantidades alteradas por IA y fallbacks por error de API.
-- **8 pruebas en `test_rate_limiting.py`:** Límites configurables con SlowAPI, respuestas HTTP 429 en `POST`/`PATCH`/`DELETE`/`/ai` y extracción de IP vía `X-Forwarded-For`.
+- API: http://localhost:8000
+- Swagger UI: http://localhost:8000/docs
+- ReDoc: http://localhost:8000/redoc
 
-Consulta el desglose completo en [docs/TESTING.md](docs/TESTING.md).
+### 6. Configurar el frontend
 
----
+Abrir una segunda terminal:
 
-## 📑 Automatización de Reportes (CLI Script)
+```bash
+cd frontend
+npm ci
+```
 
-Para exportar el reporte CSV de inventario crítico sin necesidad de iniciar el servidor web ni el navegador, ejecuta desde la raíz:
+Windows:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Linux / macOS:
+
+```bash
+cp .env.example .env
+```
+
+Configurar `frontend/.env`:
+
+```env
+VITE_API_BASE_URL=http://localhost:8000
+```
+
+Iniciar Vite:
+
+```bash
+npm run dev
+```
+
+Abrir http://localhost:5173.
+
+## API REST
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| GET | `/health` | Estado de la aplicación |
+| GET | `/demo/status` | Estado y restricciones de la demo |
+| GET | `/products` | Listado paginado de productos |
+| GET | `/products/{id}` | Detalle de producto |
+| POST | `/products` | Crear producto |
+| PATCH | `/products/{id}` | Actualizar producto |
+| DELETE | `/products/{id}` | Eliminar producto |
+| GET | `/inventory/summary` | Indicadores de inventario |
+| GET | `/inventory/low-stock` | Productos con bajo stock |
+| GET | `/inventory/out-of-stock` | Productos agotados |
+| GET | `/inventory/report` | Reporte CSV |
+| POST | `/ai/analyze-inventory` | Análisis Gemini o fallback |
+
+Los contratos completos de solicitudes, respuestas y códigos HTTP están disponibles en Swagger UI.
+
+## Automatización de reportes
+
+Es posible generar reportes CSV sin iniciar el frontend ni el servidor web:
 
 ```bash
 python scripts/generate_report.py
 ```
-*(En Linux/macOS: `python3 scripts/generate_report.py`)*
 
-El archivo generado se deposita en la carpeta `reports/` relativa a la raíz: `reports/inventory_report_YYYYMMDD_HHMMSS.csv` (directorio ignorado por Git).
+Los reportes se almacenan en el directorio `reports/`, excluido del control de versiones.
 
----
+## Despliegue
 
-## 📚 Documentación Técnica Detallada
+| Componente | Plataforma |
+|---|---|
+| Frontend | Vercel |
+| Backend | Render |
+| Base de datos | Supabase PostgreSQL |
 
-- **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md):** Diagramas de secuencia Mermaid, capas del sistema, separación de responsabilidades y trade-offs técnicos.
-- **[docs/RUNBOOK.md](docs/RUNBOOK.md):** Guía operativa integral, comandos de inicio/parada, resolución de errores (401, 403, 404, 429, CORS) y verificación segura de credenciales.
-- **[docs/AI_USAGE.md](docs/AI_USAGE.md):** Transparencia del uso de IA asistida vs. validación humana, registro de incidentes reales resueltos y mitigación de alucinaciones.
-- **[docs/TESTING.md](docs/TESTING.md):** Inventario detallado de las 24 pruebas Pytest, estrategia de mocks y verificación de build de Vite.
+### Backend — Render
 
----
+Build Command:
 
-## 🔮 Limitaciones Actuales y Mejoras Futuras
+```bash
+pip install -r requirements.txt
+```
 
-1. **Autenticación y Control de Acceso (RBAC):** Implementación de JWT para distinguir roles de sucursal (repositor/cajero con permisos de lectura y ajuste de stock vs. gerente de tienda con administración de catálogo y reportes).
-2. **Escalabilidad Multi-Sucursal:** Modelar la entidad `Store` y soporte para stock distribuido y transferencias entre depósitos.
-3. **Validación en Vivo contra PostgreSQL y Despliegue:** El soporte de engine y driver (`psycopg2-binary`) ya está implementado; resta aprovisionar la instancia en Supabase y completar el despliegue en Render/Vercel.
-4. **Pronóstico de Demanda Predictivo:** Integración de modelos de series temporales (ej. Prophet o XGBoost) para anticipar picos de demanda estacional y fines de semana.
-5. **Alertas Push Automatizadas:** Integración de webhooks para alertar a canales de Slack / Microsoft Teams cuando se detecten artículos en estado `CRITICAL`.
+Start Command:
+
+```bash
+uvicorn app.main:app --host 0.0.0.0 --port $PORT --no-proxy-headers
+```
+
+### Frontend — Vercel
+
+- Root Directory: `frontend`
+- Build Command: `npm run build`
+- Output Directory: `dist`
+
+```env
+VITE_API_BASE_URL=https://retailflow-ai-api.onrender.com
+```
+
+La configuración de rewrites de Vercel permite la navegación SPA y la recarga de rutas.
+
+Los procedimientos completos de configuración, despliegue y operación se encuentran en [RUNBOOK.md](docs/RUNBOOK.md).
+
+## Estructura del proyecto
+
+```text
+retailflow-ai/
+├── app/
+│   ├── data/
+│   ├── models/
+│   ├── routers/
+│   ├── schemas/
+│   ├── services/
+│   ├── config.py
+│   ├── database.py
+│   ├── demo.py
+│   ├── limiter.py
+│   └── main.py
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── services/
+│   │   ├── types/
+│   │   └── App.tsx
+│   └── vercel.json
+├── scripts/
+│   ├── seed_data.py
+│   └── generate_report.py
+├── tests/
+├── docs/
+│   ├── screenshots/
+│   ├── ARCHITECTURE.md
+│   ├── RUNBOOK.md
+│   ├── TESTING.md
+│   ├── AI_USAGE.md
+│   └── SECURITY.md
+├── .env.example
+└── requirements.txt
+```
+
+## Documentación técnica
+
+| Documento | Contenido |
+|---|---|
+| [Architecture](docs/ARCHITECTURE.md) | Arquitectura, flujos de datos y decisiones técnicas |
+| [Security](docs/SECURITY.md) | Controles de seguridad y riesgos residuales |
+| [AI Usage](docs/AI_USAGE.md) | Integración de IA, validación y resiliencia |
+| [Runbook](docs/RUNBOOK.md) | Instalación, despliegue, operación y troubleshooting |
+| [Testing](docs/TESTING.md) | Estrategia de QA, pruebas y resultados |
+
+## Limitaciones y roadmap
+
+RetailFlow AI es un proyecto de demostración técnica. No pretende sustituir un sistema empresarial de gestión de inventario completo.
+
+### Limitaciones actuales
+
+- Catálogo y presupuesto de IA compartidos entre visitantes.
+- Ausencia de autenticación y autorización por roles.
+- Rate limiting en memoria y posibles límites compartidos detrás del proxy.
+- Dependencia de la disponibilidad del proveedor de IA.
+- Sin aislamiento individual de productos de prueba.
+- Sin pronóstico predictivo de demanda ni gestión multisucursal.
+
+### Mejoras futuras
+
+- [ ] Autenticación y autorización RBAC.
+- [ ] Aislamiento de datos por usuario o sesión.
+- [ ] Rate limiting distribuido mediante Redis.
+- [ ] Identificación confiable del cliente detrás de proxies.
+- [ ] Migraciones de base de datos versionadas.
+- [ ] Integración continua mediante GitHub Actions.
+- [ ] Pruebas E2E automatizadas del frontend.
+- [ ] Observabilidad y métricas operativas.
+- [ ] Gestión de múltiples sucursales.
+- [ ] Pronóstico de demanda y alertas automatizadas.
+
+## Autor
+
+**Larry Vargas**
+
+Proyecto personal de desarrollo Full Stack, integración de inteligencia artificial y aseguramiento de calidad de software.
+
+[GitHub](https://github.com/LarryJVargas)
