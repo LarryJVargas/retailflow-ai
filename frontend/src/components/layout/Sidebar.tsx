@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect } from "react";
 import {
   LayoutDashboard,
   Package,
@@ -6,9 +6,9 @@ import {
   Sparkles,
   Layers,
   X,
-} from 'lucide-react';
+} from "lucide-react";
 
-export type NavigationTab = 'dashboard' | 'products' | 'critical' | 'ai';
+export type NavigationTab = "dashboard" | "products" | "critical" | "ai";
 
 interface SidebarProps {
   currentTab: NavigationTab;
@@ -29,35 +29,40 @@ export const Sidebar: React.FC<SidebarProps> = ({
     if (!isOpen) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === "Escape") {
         onClose();
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
 
-  const navItems: { id: NavigationTab; label: string; icon: React.ReactNode; badge?: number }[] = [
+  const navItems: {
+    id: NavigationTab;
+    label: string;
+    icon: React.ReactNode;
+    badge?: number;
+  }[] = [
     {
-      id: 'dashboard',
-      label: 'Dashboard',
+      id: "dashboard",
+      label: "Dashboard",
       icon: <LayoutDashboard className="w-5 h-5" />,
     },
     {
-      id: 'products',
-      label: 'Catálogo de Productos',
+      id: "products",
+      label: "Catálogo de Productos",
       icon: <Package className="w-5 h-5" />,
     },
     {
-      id: 'critical',
-      label: 'Inventario Crítico',
+      id: "critical",
+      label: "Inventario Crítico",
       icon: <AlertTriangle className="w-5 h-5" />,
       badge: criticalCount > 0 ? criticalCount : undefined,
     },
     {
-      id: 'ai',
-      label: 'Análisis Gemini AI',
+      id: "ai",
+      label: "Análisis Gemini AI",
       icon: <Sparkles className="w-5 h-5 text-amber-300" />,
     },
   ];
@@ -81,7 +86,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <aside
         aria-label="Menú de navegación"
         className={`fixed inset-y-0 left-0 z-50 w-64 bg-slate-950 text-slate-100 flex flex-col shrink-0 border-r border-slate-800 select-none transform transition-transform duration-200 ease-in-out lg:static lg:translate-x-0 ${
-          isOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
+          isOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"
         }`}
       >
         {/* Brand Header */}
@@ -92,9 +97,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
             <div className="min-w-0">
               <div className="font-bold text-base tracking-tight text-white flex items-center gap-1.5">
-                RetailFlow <span className="text-retail-200 text-xs px-1.5 py-0.5 rounded bg-retail-900 border border-retail-700">AI</span>
+                RetailFlow{" "}
+                <span className="text-retail-200 text-xs px-1.5 py-0.5 rounded bg-retail-900 border border-retail-700">
+                  AI
+                </span>
               </div>
-              <div className="text-[11px] text-slate-400 font-medium truncate">Gestión Inteligente</div>
+              <div className="text-[11px] text-slate-400 font-medium truncate">
+                Gestión Inteligente
+              </div>
             </div>
           </div>
 
@@ -121,11 +131,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => handleNavClick(item.id)}
-                aria-current={isActive ? 'page' : undefined}
+                aria-current={isActive ? "page" : undefined}
                 className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-retail-500 ${
                   isActive
-                    ? 'bg-retail-700 text-white shadow-sm'
-                    : 'text-slate-400 hover:text-slate-100 hover:bg-slate-900'
+                    ? "bg-retail-700 text-white shadow-sm"
+                    : "text-slate-400 hover:text-slate-100 hover:bg-slate-900"
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
@@ -136,8 +146,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <span
                     className={`px-2 py-0.5 text-xs rounded-full font-bold shrink-0 ${
                       isActive
-                        ? 'bg-white text-retail-800'
-                        : 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
+                        ? "bg-white text-retail-800"
+                        : "bg-rose-500/20 text-rose-400 border border-rose-500/30"
                     }`}
                   >
                     {item.badge}
@@ -158,7 +168,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </span>
           </div>
           <div className="text-[11px] text-slate-400">
-            RetailFlow AI v0.1.0 • Core Suite
+            RetailFlow AI v1.0.0 • Core Suite
           </div>
         </div>
       </aside>

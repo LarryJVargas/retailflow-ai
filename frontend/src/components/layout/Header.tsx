@@ -1,6 +1,6 @@
-import React from 'react';
-import { Download, Menu, Plus, RefreshCw } from 'lucide-react';
-import { Button } from '../common/Button';
+import React from "react";
+import { Download, Menu, Plus, RefreshCw } from "lucide-react";
+import { Button } from "../common/Button";
 
 interface HeaderProps {
   title: string;
@@ -12,6 +12,7 @@ interface HeaderProps {
   isMobileMenuOpen: boolean;
   isDownloadingReport: boolean;
   isRefreshing: boolean;
+  catalogFull?: boolean;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -24,6 +25,7 @@ export const Header: React.FC<HeaderProps> = ({
   isMobileMenuOpen,
   isDownloadingReport,
   isRefreshing,
+  catalogFull = false,
 }) => {
   return (
     <header className="min-h-16 bg-white border-b border-slate-200 px-4 sm:px-6 py-3 lg:py-0 lg:h-16 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0 shadow-sm">
@@ -43,7 +45,9 @@ export const Header: React.FC<HeaderProps> = ({
             {title}
           </h1>
           {subtitle && (
-            <p className="text-xs text-slate-500 mt-0.5 leading-snug">{subtitle}</p>
+            <p className="text-xs text-slate-500 mt-0.5 leading-snug">
+              {subtitle}
+            </p>
           )}
         </div>
       </div>
@@ -74,6 +78,12 @@ export const Header: React.FC<HeaderProps> = ({
           variant="primary"
           size="sm"
           onClick={onOpenCreateModal}
+          disabled={catalogFull}
+          title={
+            catalogFull
+              ? "El catálogo alcanzó su capacidad máxima"
+              : "Registrar nuevo producto"
+          }
           icon={<Plus className="w-4 h-4" />}
         >
           Nuevo Producto
