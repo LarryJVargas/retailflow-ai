@@ -2,11 +2,11 @@
 # Runbook Operativo — RetailFlow AI
 
 **Versión:** 1.0.0
-**Estado:** Release en preparación.
+**Estado:** Smoke testing cerrado según alcance; Quality Gate técnico GO condicionado.
 
 Este documento describe los procedimientos necesarios para instalar, configurar, ejecutar, desplegar, verificar, mantener y recuperar RetailFlow AI.
 
-Los nuevos controles de v1.0.0 fueron verificados localmente. La regresión integral definitiva local fue completada. La validación del release en producción permanece pendiente.
+Los controles de v1.0.0 cuentan con validación local y evidencia operativa de producción dentro del alcance registrado en TESTING.md. La aprobación técnica GO condicionada fue emitida; la integración y publicación formal del release permanecen pendientes.
 
 ## 1. Infraestructura
 
@@ -864,6 +864,30 @@ Verificar también la exposición de los encabezados configurados.
 
 La ausencia de autorización CORS para un origen distinto no impide que un cliente HTTP externo acceda directamente a una API pública.
 
+### 10.4. Registro de ejecución de producción
+
+**Fecha:** 2026-12-04.
+
+- Backend: https://retailflow-ai-api.onrender.com
+- Frontend: https://retailflow-ai-steel.vercel.app
+- Rama de referencia: feat/production-deployment.
+- Commit del frontend: 224e93b.
+- Deployment de Vercel: EehzjcZ98, Ready.
+- Demo Mode activo, capacidad 50 y presupuesto diario 10.
+- Catálogo original: 14 SKUs protegidos.
+- CRUD temporal propio: completado y limpiado.
+- Análisis IA: fallback válido con 9 recomendaciones.
+- CORS y límites HTTP: verificados dentro del alcance controlado.
+- Conciliación final: 14/14 originales y ausencia del producto temporal propio.
+
+No se ejecutaron operaciones potencialmente destructivas sobre productos originales ni pruebas de agotamiento deliberado de límites.
+
+La revisión histórica de logs del 2026-12-04, 03:15:01 a 03:59:55 UTC, fue conciliada con el smoke testing. No se observaron HTTP 5xx en el extracto revisado. No implica ausencia de errores en otros intervalos.
+
+Consultar la matriz de resultados de la sección 28 de [TESTING.md](TESTING.md).
+
+El commit activo del backend fue identificado como 224e93b y SEC-02 quedó cerrado dentro del alcance verificado. El Quality Gate final emitió GO condicionado al alcance de portfolio.
+
 ## 11. Ejecución de pruebas automatizadas
 
 ### 11.1. Suite funcional
@@ -1384,7 +1408,7 @@ Este resultado verifica el comportamiento observado de Uvicorn.
 
 No demuestra por sí solo que el nuevo rate limiter de v1.0.0 esté correctamente desplegado.
 
-La validación integral del limitador actualizado en producción permanece pendiente.
+La validación posterior incluye evidencia de límites y encabezados en producción y rechazo HTTP 429 en un entorno aislado. No se realizó agotamiento deliberado de límites en producción.
 
 Consultar [SECURITY.md](SECURITY.md) para conocer los hallazgos y riesgos residuales.
 
@@ -1479,7 +1503,7 @@ No deben contener información personal o comercial confidencial.
 3. Evaluar compatibilidad con la base de datos.
 4. Evaluar compatibilidad con el frontend.
 5. Revisar las protecciones disponibles en la versión anterior.
-6. Utilizar el mecanismo de rollback de Render si está disponible.
+6. Aplicar la estrategia de recuperación vigente de 10.9.8.E. El rollback ordinario a 633d68a queda excluido.
 7. Alternativamente, desplegar un commit estable.
 8. Verificar variables de entorno.
 9. Ejecutar smoke testing.
@@ -1584,23 +1608,23 @@ Estas limitaciones corresponden al alcance actual de una demostración pública 
 
 ### Validaciones pendientes
 
-- [ ] Revisión final de código.
-- [ ] Revisión final de documentación.
-- [ ] Actualización de capturas y evidencias.
-- [ ] Revisión definitiva de secretos.
+- [x] Revisión final de código según alcance: inventario REL-A y preservación del commit técnico; no constituye una nueva revisión línea por línea.
+- [x] Revisión final de documentación según FIN y conciliación residual REL-B.
+- [x] Evidencias documentales conciliadas; capturas históricas conservadas, sin nuevas capturas.
+- [x] Revisión de secretos según alcance: inspección estática y confirmación manual; no auditoría exhaustiva.
 - [x] Regresión integral de las 123 pruebas: 123/123 PASS.
-- [ ] Compilación frontend definitiva.
-- [ ] Verificación de datos existentes en producción.
-- [ ] Verificación de ramas de despliegue.
-- [ ] Identificación del procedimiento de rollback.
-- [ ] Configuración de variables de producción.
-- [ ] Despliegue del backend v1.0.0.
-- [ ] Verificación de la tabla ai_usage.
-- [ ] Verificación de Demo Mode.
-- [ ] Despliegue del frontend compatible.
-- [ ] Smoke testing de producción.
-- [ ] Revisión de logs.
-- [ ] Limpieza de productos temporales propios.
+- [x] Compilación frontend definitiva. (Build local y deployment de Vercel satisfactorios).
+- [x] Verificación de datos existentes en producción: conciliación de catálogo y PostgreSQL.
+- [x] Verificación de ramas de despliegue: trazabilidad conciliada en 10.9.8.C.
+- [x] Estrategia de recuperación identificada y aceptada; sin ensayo real, rollback ordinario a 633d68a excluido.
+- [x] Configuración de variables de producción conciliada según alcance.
+- [x] Despliegue del backend v1.0.0: commit 224e93b confirmado.
+- [x] Verificación de la tabla ai_usage: SQL-01 a SQL-04; permisos y RLS conciliados en SEC-02.
+- [x] Verificación de Demo Mode. (Configuración observada mediante /demo/status).
+- [x] Despliegue del frontend compatible. (Commit 224e93b; deployment EehzjcZ98).
+- [x] Smoke testing de producción cerrado: 20/20 evaluados; 18 aprobados según alcance y 2 restringidos.
+- [x] Conciliación final de logs: intervalo histórico acreditado y SM-20 aprobado.
+- [x] Limpieza de productos temporales propios. (Eliminación HTTP 204, posterior 404 y conciliación final).
 - [ ] Integración de cambios en la rama principal.
 - [ ] Publicación del release v1.0.0.
 
@@ -1613,3 +1637,118 @@ Actualizar este checklist únicamente después de obtener evidencia de las verif
 - [Seguridad y riesgos residuales](SECURITY.md)
 - [Integración de inteligencia artificial](AI_USAGE.md)
 - [Estrategia de testing](TESTING.md)
+
+## Consolidación operativa v1.0.0 — 10.9.8.E
+
+Fecha de referencia: 2026-12-04.
+
+### Trazabilidad del deployment evaluado
+
+| Parámetro | Valor |
+|---|---|
+| Rama | feat/production-deployment |
+| Commit técnico | 224e93b384bfd4c69626f28acc5bdbdaa59cecc9 |
+| Backend activo | 224e93b |
+| Backend fecha | 2026-12-02 19:28:10 ART |
+| Frontend activo | 224e93b |
+| Deployment Vercel | EehzjcZ98 |
+| APP_ENV | production |
+| DEBUG | false |
+| Auto deploy backend | Off |
+| Motor | PostgreSQL |
+| Proveedor | Supabase |
+| Conexión | Session Pooler |
+| Rol configurado | postgres |
+| Puerto | 5432 |
+| Base de datos | postgres |
+| TLS | sslmode=require |
+| Data API | Deshabilitada |
+| Demo Mode | Activo |
+| Capacidad máxima | 50 |
+| Presupuesto diario | 10 |
+| Reset del presupuesto | UTC |
+| SKUs originales protegidos | 14 |
+
+Comando de inicio confirmado:
+
+    uvicorn app.main:app --host 0.0.0.0 --port $PORT --no-proxy-headers
+
+La correspondencia del proyecto Supabase y Render fue confirmada por el responsable. No se registran cadenas de conexión ni credenciales.
+
+DEBUG=false aplicado al deployment activo fue confirmado mediante historial por el responsable. El rol corresponde a la configuración de conexión, no a una consulta de una sesión activa del backend.
+
+### Estrategia de recuperación vigente
+
+Esta estrategia prevalece sobre cualquier recomendación histórica de restaurar automáticamente el deployment anterior.
+
+QG-OBS-RB-01 / RR-04:
+
+- Mecanismo de rollback de Render disponible.
+- Commit anterior 633d68a identificado.
+- Fecha del deployment anterior: 2026-12-01 15:19:57 ART.
+- El commit anterior no contiene los controles actuales de AIUsage, reserva atómica, presupuesto persistente y protección de originales identificados durante C.2.
+- Rollback ordinario a 633d68a: NOT APPROVED.
+- Referencia técnica de recuperación: 224e93b.
+- Riesgo residual alto, aceptado de forma condicionada el 2026-12-04.
+
+La referencia 224e93b no constituye una segunda versión compatible ensayada ni garantiza que un redeployment resuelva un incidente.
+
+Procedimiento para incidentes futuros:
+
+1. Diagnosticar el incidente mediante evidencia disponible, sin exponer credenciales.
+2. Evaluar contención, estado de datos, configuración y servicios externos.
+3. Determinar si recuperar el commit validado puede resolver el incidente.
+4. Si el propio commit contiene el defecto, preparar una corrección compatible y validarla antes de desplegar.
+5. Si no existe una versión segura, priorizar la indisponibilidad temporal frente a desactivar controles obligatorios.
+6. Solicitar autorización antes de cualquier recuperación efectiva.
+7. Ejecutar verificaciones posteriores focalizadas según el incidente.
+8. Registrar resultado, versión, configuración e integridad de datos.
+
+### Controles obligatorios de recuperación
+
+| ID | Control |
+|---|---|
+| REC-01 | Commit compatible con v1.0.0 |
+| REC-02 | APP_ENV=production y DEBUG=false |
+| REC-03 | Demo Mode activo y capacidad máxima 50 |
+| REC-04 | Presupuesto diario persistente de 10 |
+| REC-05 | Protección de los 14 SKUs originales |
+| REC-06 | Permisos restringidos y RLS |
+| REC-07 | Data API deshabilitada |
+| REC-08 | Rate limiter y configuración de proxy compatibles |
+| REC-09 | CORS y compatibilidad frontend/backend |
+| REC-10 | Integridad de datos y presupuesto existente |
+| REC-11 | Credenciales aisladas |
+| REC-12 | Autorización antes de recuperar |
+
+No se ha ejecutado un ensayo real de recuperación ni una restauración de backups. No se garantizan RTO o RPO. Restaurar código no restaura automáticamente configuración ni datos.
+
+### Estado consolidado del release
+
+- [x] Regresión automatizada 123/123.
+- [x] Pruebas PostgreSQL 7/7.
+- [x] QA-19/RL-05 aislado y conciliación de producción.
+- [x] Compilación frontend definitiva.
+- [x] Datos existentes y compatibilidad evaluada.
+- [x] Backend y frontend activos identificados.
+- [x] Configuración de producción conciliada.
+- [x] ai_usage, permisos y RLS verificados.
+- [x] SEC-02 cerrado técnicamente dentro del alcance.
+- [x] Smoke testing: 20/20 evaluados.
+- [x] Logs históricos revisados y limpieza propia confirmada.
+- [x] Estrategia de recuperación definida y aceptada.
+- [x] Aceptación explícita de los 18 riesgos.
+- [x] Conciliación final del diff documental E.3: R3.2, 18/18.
+- [x] Decisión definitiva E.4: GO condicionado para portfolio.
+- [ ] Integración de cambios en la rama principal.
+- [ ] Publicación formal del release v1.0.0.
+
+Este registro consolida el estado de las verificaciones históricas sin afirmar que se hayan repetido.
+
+Las capturas históricas conservan su alcance original. No se han generado nuevas capturas durante la actualización documental.
+
+El checklist técnico no equivale a una autorización para desplegar, restaurar datos o publicar el release.
+
+## Decisión operativa E.4
+
+GO condicionado para portfolio. QG-17 conserva la condición RR-04; recuperación compatible no ensayada. Aplican REC-01 a REC-12 y GC-01 a GC-12. La integración en main, commit, push, tag y publicación formal requieren autorización independiente.

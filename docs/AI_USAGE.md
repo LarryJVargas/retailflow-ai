@@ -820,6 +820,44 @@ Las pruebas automatizadas y manuales no representan:
 
 Consultar [TESTING.md](TESTING.md) para conocer la estrategia completa.
 
+### 15.6. Validación controlada de IA en producción
+
+**Fecha:** 2026-12-04.
+
+Se ejecutó una única solicitud autorizada a POST /ai/analyze-inventory, sin reintentos ni agotamiento deliberado del presupuesto.
+
+| Indicador | Resultado |
+|---|---|
+| HTTP | 200 |
+| Origen | fallback |
+| model_used | null |
+| Productos críticos | 9 |
+| Recomendaciones | 9/9 válidas |
+| Prioridad CRITICAL | 4 |
+| Prioridad HIGH | 4 |
+| Prioridad MEDIUM | 1 |
+| Presupuesto antes | 1/10 consumidos |
+| Presupuesto después | 2/10 consumidos |
+| Presupuesto restante observado | 8/10 |
+| Rate limit observado | 3/minute |
+| Duración observada | 27.561 segundos |
+
+Las cantidades sugeridas y las prioridades se conciliaron con el inventario observado y las reglas deterministas de la sección 8.
+
+La primera validación externa omitía la prioridad MEDIUM. La revisión posterior del código, esquema y documentación confirmó que MEDIUM era válida para el producto correspondiente.
+
+No fue necesario repetir la solicitud de IA.
+
+El resultado confirma la disponibilidad y consistencia del fallback en el escenario evaluado. No confirma una generación exitosa de Gemini.
+
+El cambio observado en el presupuesto es compatible con la política de contabilización de intentos, pero el contador es compartido y no identifica por sí solo la causa del fallback.
+
+Los logs históricos registraron ServerError durante el análisis de Gemini, seguido del fallback determinista. La causa raíz del proveedor no fue determinada.
+
+No se modificaron productos durante el análisis. La conciliación posterior confirmó los 14 SKUs originales y la consistencia de los 9 productos críticos comparados.
+
+Los permisos efectivos, RLS y los demás controles de ai_usage se conciliaron en SEC-02 dentro del alcance documentado.
+
 ## 16. Desactivación controlada de Gemini
 
 En la versión que incorpora el servicio de presupuesto, puede impedirse la autorización de nuevas generaciones mediante:
@@ -963,3 +1001,57 @@ Estas funcionalidades no se presentan como implementadas.
 - [Seguridad y riesgos residuales](SECURITY.md)
 - [Runbook operativo](RUNBOOK.md)
 - [Estrategia de testing](TESTING.md)
+
+## Evidencia final de presupuesto persistente — 10.9.8
+
+Fecha: 2026-12-04.
+
+### SM-13: análisis controlado en producción
+
+| Control | Resultado |
+|---|---|
+| Solicitudes autorizadas | 1 |
+| HTTP | 200 |
+| source | fallback |
+| model_used | null |
+| Productos críticos | 9 |
+| Recomendaciones válidas | 9/9 |
+| Prioridades | 4 CRITICAL, 4 HIGH, 1 MEDIUM |
+| Presupuesto anterior | 1/10 |
+| Presupuesto posterior | 2/10 |
+| Límite de frecuencia observado | 3/minute |
+| Solicitudes adicionales de IA | 0 |
+
+El primer validador omitía MEDIUM. La respuesta se reconcilió offline con el código, el esquema y las reglas deterministas; no se repitió la solicitud.
+
+A las 03:54:40.077300406 UTC los logs registraron una excepción ServerError durante el análisis de Gemini. El backend activó el fallback determinista y respondió HTTP 200.
+
+El resultado confirma el contrato de fallback. No confirma una generación exitosa de Gemini. La causa raíz del ServerError no fue determinada.
+
+### Persistencia en PostgreSQL
+
+SQL-14 y SQL-15 confirmaron un registro para usage_date=2026-12-04, con request_count=2.
+
+La inspección SQL se realizó a las 05:29:01 UTC aproximadamente, en una transacción de solo lectura.
+
+El responsable confirmó mediante logs un reinicio natural entre SM-13 y la inspección SQL. El timestamp exacto y el extracto correspondiente no están incorporados al registro de evidencias.
+
+La persistencia queda conciliada dentro del alcance de la evidencia operativa, el almacenamiento PostgreSQL y las pruebas históricas entre sesiones independientes.
+
+No se provocó un reinicio ni se consumió otra reserva para comprobarlo.
+
+La reserva se realiza de manera atómica y se confirma antes de invocar al proveedor. Un fallo posterior a la reserva no implica reembolso.
+
+### Restricciones y aceptación
+
+SEC-02 queda técnicamente cerrado dentro del alcance evaluado. RLS y permisos efectivos de ai_usage fueron inspeccionados mediante SQL de solo lectura.
+
+El presupuesto de 10 reservas diarias es compartido y se reinicia lógicamente según la fecha UTC. No garantiza disponibilidad individual, un número equivalente de generaciones exitosas ni un límite monetario.
+
+El responsable aceptó los riesgos RR-05, RR-08, RR-11 y RR-13 exclusivamente para una demostración pública con datos ficticios.
+
+No se desactivará el presupuesto persistente para recuperar disponibilidad. Cualquier recuperación deberá conservar los controles de v1.0.0.
+
+## Decisión E.4 — alcance de IA
+
+GO condicionado para portfolio, limitado a la evidencia del contrato de fallback y presupuesto persistente. No acredita generación exitosa de Gemini ni límite monetario garantizado. Se mantienen las restricciones y riesgos aceptados.

@@ -28,7 +28,7 @@ El proyecto integra desarrollo frontend y backend, persistencia relacional, inte
 
 > El backend utiliza una instancia gratuita de Render. La primera solicitud después de un período de inactividad puede experimentar una demora debido al cold start.
 
-> **Estado de v1.0.0:** release en preparación. Las mejoras de seguridad, modo demo y concurrencia fueron validadas localmente. La regresión integral local fue completada satisfactoriamente. El despliegue y la validación de estas mejoras en producción permanecen pendientes.
+> **Estado de v1.0.0:** demo disponible y smoke testing de producción ejecutado con alcance controlado. La regresión local, el frontend desplegado, el CRUD temporal y el análisis fallback cuentan con evidencia de validación. SEC-02 quedó técnicamente cerrado dentro del alcance y se aceptaron los 18 riesgos residuales. El Quality Gate técnico concluyó con GO condicionado para demostración pública de portfolio.
 
 ## Problema de negocio
 
@@ -308,6 +308,24 @@ Los resultados de concurrencia corresponden a una ejecución anterior validada. 
 Las verificaciones responsive se realizaron mediante emulación de dispositivos en el navegador.
 
 Los timeouts se comprobaron mediante una simulación controlada de fetch utilizando el módulo real del cliente HTTP.
+
+### Validación adicional del release v1.0.0
+
+| Área | Resultado |
+|---|---|
+| Regresión automatizada integral local | 123/123 PASS |
+| Prueba aislada adicional QA-19/RL-05 | 1/1 PASS |
+| Navegación y responsive adicional en producción | 18/18 PASS |
+| CRUD temporal en producción | PASS |
+| Análisis fallback en producción | 9/9 recomendaciones válidas |
+| Conciliación del catálogo original | 14/14 SKUs presentes |
+| Limpieza de datos temporales propios | PASS |
+
+El smoke testing incluye restricciones justificadas sobre operaciones potencialmente destructivas y agotamiento de límites. La revisión histórica de logs y la limpieza fueron conciliadas satisfactoriamente dentro del alcance evaluado.
+
+Los resultados corresponden a ejecuciones diferentes y no representan cobertura de código ni ausencia absoluta de defectos.
+
+Consultar [TESTING.md](docs/TESTING.md) y [SECURITY.md](docs/SECURITY.md) para conocer el alcance de las evidencias y las limitaciones residuales.
 
 ### Ejecutar pruebas automatizadas
 
@@ -602,3 +620,43 @@ RetailFlow AI es un proyecto de demostración técnica. No pretende sustituir un
 Proyecto personal de desarrollo Full Stack, integración de inteligencia artificial y aseguramiento de calidad de software.
 
 [GitHub](https://github.com/LarryJVargas)
+
+## Estado de validación de v1.0.0
+
+RetailFlow AI es una demostración pública de portfolio con datos ficticios. Los deployments de frontend y backend evaluados corresponden al commit 224e93b de la rama feat/production-deployment.
+
+### Resultados técnicos
+
+| Validación | Resultado |
+|---|---|
+| Regresión automatizada | 123/123 PASS |
+| PostgreSQL | 7/7 PASS, incluidos en la regresión |
+| Prueba aislada adicional QA-19/RL-05 | 1/1 PASS |
+| Validaciones manuales históricas | 116/116 PASS |
+| Smoke testing | 20/20 evaluados |
+| Escenarios aprobados según alcance | 18 |
+| Escenarios restringidos en producción | 2, aprobados localmente |
+| SEC-02 histórico | 42/42 PASS |
+| Cierre técnico SEC-02 | 6/6 criterios conciliados |
+| Riesgos residuales | 18/18 aceptados para la demo |
+
+La aplicación incorpora protección de productos originales, capacidad máxima de catálogo, presupuesto diario persistente de IA, rate limiting y fallback determinista.
+
+La validación de IA en producción confirmó un fallback válido con 9/9 recomendaciones. No acredita una generación exitosa de Gemini.
+
+### Alcance y limitaciones
+
+La demo no ofrece autenticación individual, aislamiento de datos por visitante, alta disponibilidad garantizada ni un límite monetario garantizado de IA.
+
+No está aprobada para gestionar inventarios comerciales reales o datos sensibles.
+
+Los riesgos residuales fueron aceptados el 2026-12-04. La recuperación debe preservar los controles de v1.0.0; el commit anterior 633d68a no está aprobado como rollback ordinario.
+
+El Quality Gate técnico concluyó con 40/40 criterios satisfechos o aceptados (39 aprobados y 1 condicionado). GO exclusivo para portfolio con datos ficticios; NO-GO para uso comercial real o datos sensibles. La integración en la rama principal y la publicación formal del release siguen pendientes.
+
+Consultar:
+
+- [Testing y Quality Gate](docs/TESTING.md)
+- [Seguridad y riesgos residuales](docs/SECURITY.md)
+- [Operación y recuperación](docs/RUNBOOK.md)
+- [Uso y presupuesto de IA](docs/AI_USAGE.md)

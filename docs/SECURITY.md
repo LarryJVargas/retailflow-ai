@@ -2,7 +2,7 @@
 # Security & Risk Management — RetailFlow AI
 
 **Versión:** 1.0.0\
-**Estado:** Release en preparación.
+**Estado:** Quality Gate cerrado con GO condicionado al alcance de portfolio; riesgos residuales aceptados y SEC-02 cerrado dentro del alcance verificado.
 
 Este documento describe el modelo de amenazas, los controles de seguridad implementados, las evidencias de validación y los riesgos residuales de RetailFlow AI.
 
@@ -10,7 +10,7 @@ El objetivo es proporcionar una demostración pública interactiva con mecanismo
 
 RetailFlow AI no constituye una solución empresarial certificada ni ha sido sometido a una auditoría independiente de seguridad.
 
-Los nuevos controles de v1.0.0 fueron verificados localmente. Su validación integral en producción permanece pendiente.
+Los controles de v1.0.0 cuentan con validación local y evidencia de producción de alcance controlado. SEC-02 quedó cerrado técnicamente dentro del alcance verificado; permanecen las restricciones y riesgos residuales aceptados. El GO condicionado no autoriza uso comercial ni datos sensibles.
 
 ## 1. Alcance y principios de seguridad
 
@@ -291,7 +291,7 @@ Durante la preparación de v1.0.0 se aplicaron controles adicionales para reduci
 | Permisos públicos sobre products | Revocados |
 | Permisos predeterminados de tablas y secuencias | Restringidos |
 | Acceso autorizado mediante postgres | Verificado |
-| Protección efectiva de ai_usage | Pendiente del despliegue |
+| Protección efectiva de ai_usage | Verificada según alcance en 10.9.8.B y C.3 |
 
 No se configuraron políticas RLS de acceso público para products.
 
@@ -491,7 +491,7 @@ Los resultados demuestran el comportamiento observado de los logs ante proxy hea
 
 No constituyen por sí mismos una validación integral del nuevo rate limiter de v1.0.0.
 
-La comprobación del limitador actualizado en producción permanece pendiente.
+Se observaron los límites y encabezados dinámicos del limitador en producción. El rechazo HTTP 429 y la recuperación fueron comprobados en un entorno aislado, sin agotar deliberadamente los límites públicos.
 
 ## 9. Protección del presupuesto de IA
 
@@ -915,7 +915,7 @@ La prueba de permisos predeterminados utilizó una tabla temporal cuya creación
 
 Estos resultados corresponden a controles específicos de infraestructura y no constituyen una validación integral de v1.0.0 en producción.
 
-La verificación de ai_usage permanece pendiente de su creación durante el despliegue.
+La verificación de ai_usage se completó después del despliegue en 10.9.8.B y C.3, dentro del alcance evaluado.
 
 ### 16.5. Frontend
 
@@ -948,6 +948,32 @@ No representan:
 - Una garantía de ausencia de vulnerabilidades.
 
 Consultar [TESTING.md](TESTING.md) para conocer la estrategia completa.
+
+### 16.7. Evidencia adicional de producción
+
+**Fecha:** 2026-12-04.
+
+| Control | Resultado y alcance |
+|---|---|
+| Demo Mode | Activo; capacidad 50 y presupuesto diario 10 |
+| Catálogo protegido | 14/14 SKUs originales presentes |
+| Rechazo de SKU reservado | HTTP 409 sobre producto temporal propio |
+| Protección de edición de originales | PASS local; no ejecutada sobre originales en producción |
+| Protección de eliminación de originales | PASS local; no ejecutada sobre originales en producción |
+| CORS | Origen estable de Vercel autorizado |
+| Rate limiting | Límites y encabezados observados en producción |
+| QA-19/RL-05 | Prueba aislada 1/1 PASS; 18/18 controles internos |
+| Presupuesto IA | Consumo observado de 1/10 a 2/10 |
+| Resiliencia IA | Fallback válido; 9/9 recomendaciones |
+| Limpieza | Producto temporal propio eliminado y ausencia confirmada |
+
+La evidencia del presupuesto mediante la API no sustituye la inspección de permisos efectivos, RLS ni restricciones de acceso de ai_usage.
+
+Tampoco demuestra por sí sola persistencia ante reinicios del servicio en producción.
+
+Las evidencias específicas de SEC-02 fueron conciliadas en 10.9.8.B y C.3; cierre técnico dentro del alcance evaluado.
+
+La revisión de logs disponible no constituye una auditoría exhaustiva de incidentes ni demuestra ausencia de errores fuera de los intervalos acreditados.
 
 ## 17. Respuesta ante incidentes
 
@@ -1075,22 +1101,22 @@ Estos riesgos deben reevaluarse antes de utilizar el sistema en un entorno comer
 - [x] Regresión integral de las 123 pruebas: 123/123 PASS.
 - [x] Verificación de datos existentes en producción.
 - [x] Verificación de compatibilidad de los datos con los nuevos esquemas.
-- [ ] Configuración APP_ENV=production.
-- [ ] Configuración DEBUG=false.
-- [ ] Activación de Demo Mode en producción.
-- [ ] Capacidad máxima configurada en 50.
-- [ ] Presupuesto diario configurado en 10.
-- [ ] Verificación de creación de la tabla ai_usage.
-- [ ] Verificación de permisos efectivos sobre ai_usage.
-- [ ] Habilitación y validación de RLS en ai_usage.
-- [ ] Verificación del presupuesto persistente después de aplicar las restricciones.
-- [ ] Verificación de CORS en producción.
-- [ ] Verificación del rate limiter actualizado en producción.
-- [ ] Verificación de productos protegidos en producción.
-- [ ] Verificación del estado público de la demo.
-- [ ] Smoke testing del frontend y backend.
-- [ ] Revisión de logs posteriores al despliegue.
-- [ ] Verificación y limpieza de productos temporales de testing.
+- [x] Configuración APP_ENV=production: verificada mediante SM-01.
+- [x] Configuración DEBUG=false: aplicación confirmada mediante historial por el responsable.
+- [x] Activación de Demo Mode en producción: verificada.
+- [x] Capacidad máxima configurada en 50: verificada.
+- [x] Presupuesto diario configurado en 10: verificado.
+- [x] Creación de ai_usage: SQL-01 a SQL-04 aprobados.
+- [x] Permisos efectivos de ai_usage: SQL-05 a SQL-09 y RES-01 a RES-03 conciliados.
+- [x] RLS en ai_usage: habilitado; SQL-10 y SQL-11 aprobados.
+- [x] Presupuesto persistente: SQL-14/15, SM-13 y EXT-04 conciliados según alcance.
+- [x] Verificación de CORS en producción. (Origen autorizado observado).
+- [x] QA-19 cerrado según alcance: prueba aislada y límites observados en producción; sin provocar HTTP 429 público.
+- [x] Protección de originales conciliada: SKUs y rechazo reservado verificados; edición y eliminación cubiertas localmente.
+- [x] Verificación del estado público de la demo. (Configuración observada).
+- [x] Smoke testing: 20/20 evaluados, 18 aprobados según alcance y 2 restringidos en producción.
+- [x] Revisión histórica de logs completada dentro del intervalo acreditado; SM-20 aprobado.
+- [x] Verificación y limpieza de productos temporales de testing. (Limitada a productos propios; conciliación final satisfactoria).
 
 ## 20. Roadmap de seguridad
 
@@ -1214,13 +1240,13 @@ No constituyen una auditoría independiente de seguridad ni garantizan ausencia 
 
 Las dependencias deben revisarse periódicamente y después de incorporar nuevas funcionalidades.
 
-La validación del rate limiter actualizado en producción permanece pendiente y se gestiona mediante QA-19.
+QA-19 dispone de una prueba aislada adicional aprobada y evidencia de límites observados en producción. No se afirma una validación directa de agotamiento de límites públicos.
 
 ## Anexo — SEC-02: Seguridad de acceso a Supabase
 
 **Fecha de resolución técnica:** 2026-12-02.
 
-**Estado:** Remediación de products verificada. Validación de ai_usage pendiente del despliegue.
+**Estado:** Remediación de products verificada; ai_usage conciliada posteriormente en 10.9.8.B y C.3. Cierre técnico según alcance.
 
 ### Hallazgo
 
@@ -1268,10 +1294,94 @@ La implementación de un rol de servicio dedicado con privilegios mínimos const
 
 Los permisos predeterminados evaluados corresponden a los objetos creados por el rol postgres dentro del esquema public.
 
-Después del despliegue de v1.0.0 deberá verificarse la creación de ai_usage, sus permisos efectivos, la habilitación de RLS y el funcionamiento del presupuesto persistente de IA.
+Después del despliegue de v1.0.0 se verificaron la creación de ai_usage, sus permisos efectivos, RLS y el presupuesto persistente mediante 10.9.8.B y C.3.
 
-El cierre definitivo de SEC-02 queda condicionado a estas verificaciones.
+SEC-02 queda técnicamente cerrado dentro del alcance evaluado tras la conciliación de sus seis criterios residuales.
 
 Los resultados corresponden a los controles evaluados y no constituyen una auditoría independiente de seguridad.
 
 Consultar [TESTING.md](TESTING.md) para conocer las verificaciones realizadas.
+
+## Cierre técnico SEC-02 y aceptación de riesgos — 10.9.8
+
+Fecha: 2026-12-04.
+
+### Cierre de SEC-02
+
+Estado: TECHNICALLY_CLOSED_WITHIN_SCOPE.
+
+Las 42 verificaciones históricas se conservan. La inspección posterior ejecutó 18 controles SQL de solo lectura: 15 PASS, 1 PASS_LIMITED y 2 REVIEW posteriormente conciliados.
+
+| Criterio | Evidencia | Resultado |
+|---|---|---|
+| SEC02-F01 | Existencia y estructura ai_usage | PASS |
+| SEC02-F02 | Permisos efectivos | PASS - SCOPE |
+| SEC02-F03 | RLS habilitado | PASS |
+| SEC02-F04 | Restricción de accesos no autorizados | PASS - SCOPE |
+| SEC02-F05 | Presupuesto persistente | PASS - SCOPE |
+| SEC02-F06 | Conectividad autorizada | PASS - SCOPE |
+
+La tabla public.ai_usage contiene usage_date de tipo date como clave primaria y request_count de tipo integer NOT NULL, con CHECK request_count >= 0.
+
+El límite diario se aplica mediante la lógica de reserva atómica, no mediante un CHECK fijo de 10. El valor inicial 0 corresponde al default del ORM, no a un default SQL obligatorio.
+
+PUBLIC no presenta concesiones de tabla o columna identificadas. Los ocho privilegios efectivos evaluados, incluido MAINTAIN, están denegados para anon y authenticated.
+
+RLS está habilitado; FORCE RLS está deshabilitado y no se identificaron políticas públicas. Los roles privilegiados conservan sus capacidades administrativas.
+
+postgres es el rol configurado de conexión, con privilegios elevados y BYPASSRLS. No se consultó directamente una sesión activa de Render.
+
+service_role conserva ocho privilegios de tabla, sin opciones de concesión; tiene NOLOGIN y BYPASSRLS. NOLOGIN no impide por sí solo todos los mecanismos indirectos de acceso.
+
+La inspección estática no identificó referencias privilegiadas en frontend, backend o scripts según los patrones utilizados. El responsable confirmó que no identificó credenciales privilegiadas en Vercel ni claves service_role equivalentes en Render. También confirmó Data API deshabilitada.
+
+La inspección de accesos indirectos fue limitada. No constituye una prueba de penetración exhaustiva ni garantiza ausencia absoluta de exposición de secretos.
+
+La reserva de SM-13 elevó el contador de 1 a 2. PostgreSQL conservó request_count=2 para 2026-12-04 UTC. El responsable confirmó un reinicio natural posterior a SM-13 y anterior a la consulta SQL. El timestamp exacto del reinicio no está incorporado al registro.
+
+No se realizaron nuevas remediaciones de permisos durante el cierre.
+
+### Registro de riesgos aceptados
+
+El responsable aceptó explícitamente los 18 riesgos el 2026-12-04, sin condiciones adicionales a las restricciones propuestas.
+
+Escala cualitativa: probabilidad e impacto de 1 a 5. Severidad = P x I. Bajo 1-4; moderado 5-9; alto 10-16; crítico 17-25.
+
+| ID | Riesgo | Inicial | Mitigación existente | Residual | Decisión |
+|---|---|---:|---|---:|---|
+| RR-01 | Privilegios postgres | 3x5=15 | TLS, aislamiento de credenciales, Data API deshabilitada | 2x4=8 | ACCEPTED |
+| RR-02 | service_role y BYPASSRLS | 3x5=15 | NOLOGIN directo y revisión de credenciales | 2x4=8 | ACCEPTED |
+| RR-03 | Cobertura limitada de seguridad | 3x5=15 | Auditoría estática, SQL y dashboards | 2x4=8 | ACCEPTED |
+| RR-04 | Rollback anterior incompatible | 3x5=15 | Comparación estática y estrategia compatible | 3x5=15 | CONDITIONAL |
+| RR-05 | Indisponibilidad Gemini | 4x4=16 | Fallback determinista y validaciones | 4x2=8 | ACCEPTED |
+| RR-06 | Cold starts y latencia | 5x3=15 | Estados de carga y manejo de errores | 4x3=12 | ACCEPTED |
+| RR-07 | Rate limiting en memoria | 4x4=16 | Límites por operación y QA-19 | 4x3=12 | ACCEPTED |
+| RR-08 | Recursos compartidos | 4x4=16 | Capacidad 50, presupuesto 10 y protección SKU | 4x3=12 | ACCEPTED |
+| RR-09 | Sin autenticación individual | 4x4=16 | Demo Mode y restricciones de escritura | 4x3=12 | ACCEPTED |
+| RR-10 | Sin migraciones versionadas | 3x5=15 | Esquema verificado y pruebas PostgreSQL | 2x4=8 | ACCEPTED |
+| RR-11 | Sin limpieza automática | 4x3=12 | Limpieza controlada y capacidad máxima | 3x3=9 | ACCEPTED |
+| RR-12 | Sin monitoreo centralizado | 4x4=16 | Logs, health y procedimientos | 3x3=9 | ACCEPTED |
+| RR-13 | Cuotas externas y costos | 4x5=20 | Reserva persistente y fallback | 3x4=12 | ACCEPTED |
+| RR-14 | Sin alta disponibilidad | 4x4=16 | Servicios gestionados y plan de recuperación | 3x4=12 | ACCEPTED |
+| RR-15 | Prompt injection | 4x4=16 | Validación estructural y semántica | 3x2=6 | ACCEPTED |
+| RR-16 | Dependencias | 3x4=12 | Versiones controladas y validaciones | 2x4=8 | ACCEPTED |
+| RR-17 | DDoS | 4x4=16 | Límites de aplicación y capacidad | 3x4=12 | ACCEPTED |
+| RR-18 | Sin auditoría externa | 3x4=12 | Pruebas internas y SEC-02 | 2x4=8 | ACCEPTED |
+
+Distribución residual: 0 bajos, 10 moderados, 8 altos, 0 críticos. Las puntuaciones son estimaciones cualitativas, no frecuencias medidas.
+
+RR-04 se acepta con la condición de excluir 633d68a como rollback ordinario y utilizar exclusivamente recuperaciones compatibles con los controles de v1.0.0. El riesgo permanece alto; no se realizó un ensayo real.
+
+### Alcance de aceptación
+
+La aceptación se limita a una demostración pública de portfolio con datos ficticios. No autoriza utilizar la aplicación para inventarios comerciales reales, datos sensibles ni aislamiento seguro entre usuarios.
+
+No elimina los riesgos ni sustituye los controles obligatorios. El presupuesto de IA no garantiza un límite monetario.
+
+La implementación de un rol PostgreSQL dedicado con privilegios mínimos permanece como mejora futura, junto con recuperación compatible ensayada, migraciones, monitoreo, rate limiting distribuido y seguridad ampliada.
+
+La aceptación no autoriza commits, merges, rollbacks ni deployments.
+
+## Decisión E.4 — alcance de seguridad
+
+GO condicionado exclusivamente para portfolio con datos ficticios. SEC-02 cerrado técnicamente según alcance; se mantienen los 18 riesgos aceptados (10 moderados, 8 altos), incluido RR-04 condicionado. No constituye auditoría exhaustiva ni aprobación comercial. Aplican GC-01 a GC-12 de TESTING.md.

@@ -35,7 +35,7 @@ El objetivo es verificar la funcionalidad, integridad, resiliencia, usabilidad y
 | Compilación frontend definitiva | PASS |
 | Limpieza de esquemas PostgreSQL | PASS |
 | Regresión automatizada definitiva local | 123/123 PASS |
-| Smoke testing de producción v1.0.0 | Pendiente |
+| Smoke testing de producción v1.0.0 | Ejecutado con alcance controlado y limitaciones documentadas |
 
 Los resultados corresponden a diferentes ejecuciones realizadas durante la preparación del release.
 
@@ -1160,10 +1160,10 @@ No constituyen un historial completo de defectos registrados en una herramienta 
 | QA-18B | Advertencia v7_startTransition | Cerrado |
 | QA-18C | Advertencia v7_relativeSplatPath | Cerrado |
 | SEC-01 | Vulnerabilidades detectadas en React Router | Resuelto localmente: 0 vulnerabilidades y 44/44 verificaciones PASS |
-| SEC-02 | Permisos excesivos y ausencia de RLS en products | Remediación verificada: 42/42 PASS. Validación de ai_usage pendiente |
-| QA-19 | Validación del nuevo rate limiter en producción | Pendiente |
+| SEC-02 | Permisos excesivos y ausencia de RLS en products | Remediación de products: 42/42 PASS; ai_usage conciliada posteriormente en 10.9.8.B y C.3; cierre técnico según alcance |
+| QA-19 | Validación del nuevo rate limiter en producción | PASS con alcance limitado: prueba aislada aprobada y límites observados en producción; sin provocar HTTP 429 público |
 
-AI-01, AI-02, QA-18A, QA-18B y QA-18C fueron resueltos y verificados localmente. SEC-01 fue resuelto técnicamente mediante la actualización de dependencias. SEC-02 fue remediado y verificado para products, con controles pendientes sobre ai_usage después del despliegue. QA-19 permanece pendiente de validación en producción.
+AI-01, AI-02, QA-18A, QA-18B y QA-18C fueron resueltos y verificados localmente. SEC-01 fue resuelto técnicamente mediante la actualización de dependencias. SEC-02 fue remediado y verificado para products; los controles posteriores de ai_usage se conciliaron en 10.9.8.B y C.3. QA-19 cuenta con validación aislada adicional y evidencia de encabezados y límites observados en producción, sin provocar deliberadamente HTTP 429 en la infraestructura pública.
 
 ### Regresión de dependencias — SEC-01
 
@@ -1211,7 +1211,7 @@ Las pruebas responsive se realizaron mediante emulación de navegador y no sobre
 
 **Entorno:** Supabase de producción y servicios existentes en Render y Vercel.
 
-**Estado:** Remediación de products verificada. Validación de ai_usage pendiente.
+**Estado:** Remediación de products verificada; ai_usage conciliada posteriormente. SEC-02 cerrado técnicamente según alcance.
 
 #### Objetivo
 
@@ -1420,32 +1420,32 @@ Utilizar el backend local aislado descrito en el Runbook.
 
 ## 28. Smoke testing de producción
 
-Estado: pendiente.
+Registro histórico de la ejecución inicial. La matriz conciliada y el resultado vigente de SM-20 figuran en el registro final de Quality Gate.
 
-Los siguientes escenarios corresponden al release v1.0.0 y deben verificarse después del despliegue.
+Los siguientes escenarios corresponden al release v1.0.0. Los resultados distinguen evidencia directa de producción, validación aislada y limitaciones justificadas.
 
 | ID | Validación | Estado |
 |---|---|---|
-| SM-01 | Health check | Pendiente |
-| SM-02 | Swagger UI | Pendiente |
-| SM-03 | Dashboard | Pendiente |
-| SM-04 | Catálogo | Pendiente |
-| SM-05 | Inventario crítico | Pendiente |
-| SM-06 | Estado y configuración demo | Pendiente |
-| SM-07 | Creación de producto de prueba | Pendiente |
-| SM-08 | Edición de producto de prueba | Pendiente |
-| SM-09 | Eliminación de producto de prueba | Pendiente |
-| SM-10 | Protección de edición | Pendiente |
-| SM-11 | Protección de eliminación | Pendiente |
-| SM-12 | Rechazo de SKU reservado | Pendiente |
-| SM-13 | Análisis IA | Pendiente |
-| SM-14 | Descarga CSV | Pendiente |
-| SM-15 | Recarga de rutas SPA | Pendiente |
-| SM-16 | Diseño móvil | Pendiente |
-| SM-17 | CORS | Pendiente |
-| SM-18 | Encabezados de respuesta | Pendiente |
-| SM-19 | Rate limiting | Pendiente |
-| SM-20 | Revisión de logs y limpieza | Pendiente |
+| SM-01 | Health check | PASS: HTTP 200, entorno production |
+| SM-02 | Swagger UI | PASS: documentación y OpenAPI disponibles |
+| SM-03 | Dashboard | PASS: disponible |
+| SM-04 | Catálogo | PASS: catálogo accesible |
+| SM-05 | Inventario crítico | PASS: 5 productos con stock bajo y 4 agotados |
+| SM-06 | Estado y configuración demo | PASS: capacidad 50, presupuesto 10, 14 SKUs protegidos |
+| SM-07 | Creación de producto de prueba | PASS: HTTP 201 |
+| SM-08 | Edición de producto de prueba | PASS: HTTP 200 |
+| SM-09 | Eliminación de producto de prueba | PASS: HTTP 204 y posterior HTTP 404 |
+| SM-10 | Protección de edición | PASS local; no ejecutado sobre originales en producción |
+| SM-11 | Protección de eliminación | PASS local; no ejecutado sobre originales en producción |
+| SM-12 | Rechazo de SKU reservado | PASS: HTTP 409 sobre producto temporal propio |
+| SM-13 | Análisis IA | PASS: fallback válido, 9/9 recomendaciones |
+| SM-14 | Descarga CSV | PASS: 9 registros y 7 columnas |
+| SM-15 | Recarga de rutas SPA | PASS: 6/6 verificaciones |
+| SM-16 | Diseño móvil | PASS: 12/12 verificaciones |
+| SM-17 | CORS | PASS: origen de producción autorizado |
+| SM-18 | Encabezados de respuesta | PASS con alcance limitado: CORS y encabezados dinámicos observados |
+| SM-19 | Rate limiting | PASS con alcance limitado: evidencia local y límites observados en producción |
+| SM-20 | Revisión de logs y limpieza | Limpieza PASS; revisión de logs con alcance limitado |
 
 Los identificadores coinciden con el plan operativo definido en [RUNBOOK.md](RUNBOOK.md).
 
@@ -1454,6 +1454,100 @@ No realizar pruebas destructivas, pruebas de carga ni agotamiento deliberado de 
 Las verificaciones potencialmente destructivas sobre productos originales deben realizarse preferentemente en entornos aislados.
 
 Si una comprobación no puede realizarse de manera segura en producción, registrar su estado y justificar la limitación.
+
+### 28.1. Resultados y alcance de la ejecución
+
+**Fecha:** 2026-12-04.
+
+**Versión funcional evaluada:** v1.0.0.
+
+**Rama de referencia:** feat/production-deployment.
+
+**Commit del frontend:** 224e93b.
+
+**Deployment de Vercel:** EehzjcZ98.
+
+La inspección manual de Render confirmó el commit activo del backend 224e93b, correspondiente a la rama feat/production-deployment.
+
+Distribución de los 20 escenarios:
+
+- 18 escenarios aprobados según su alcance, con evidencia de producción y conciliaciones complementarias.
+- 2 escenarios de protección aprobados localmente y restringidos en producción: SM-10 y SM-11.
+- SM-20 está incluido entre los 18 escenarios aprobados; no constituye un escenario adicional.
+
+Los 20 escenarios están clasificados. Esta clasificación no equivale a 20/20 pruebas aprobadas directamente en producción.
+
+#### Regresión y verificaciones adicionales
+
+| Ejecución | Resultado |
+|---|---|
+| Regresión automatizada integral local | 123/123 PASS |
+| Prueba aislada adicional QA-19/RL-05 | 1/1 PASS |
+| Controles internos de QA-19/RL-05 | 18/18 PASS |
+| Verificaciones manuales históricas del frontend | 116/116 PASS |
+| Navegación y recarga SPA en producción | 6/6 PASS |
+| Responsive adicional en producción | 12/12 PASS |
+
+La prueba aislada adicional utilizó una base de datos de testing independiente, sin solicitudes externas ni consumo de Gemini.
+
+Los resultados corresponden a ejecuciones diferentes y no deben sumarse como una única suite.
+
+#### CRUD controlado
+
+Se creó un producto ficticio con SKU único, se modificó su stock, se verificó el rechazo de un SKU reservado y se eliminó exclusivamente el producto propio.
+
+Secuencia observada: HTTP 201, 200, 409, 204 y posterior 404.
+
+No se modificaron ni eliminaron productos originales durante esta ejecución.
+
+#### Análisis IA
+
+Se realizó una única solicitud autorizada de análisis.
+
+Resultado: HTTP 200, source=fallback, 9 productos críticos y 9 recomendaciones válidas.
+
+Se verificaron las cantidades sugeridas y las prioridades conforme a las reglas deterministas del backend.
+
+Distribución: 4 CRITICAL, 4 HIGH y 1 MEDIUM.
+
+El consumo observado pasó de 1/10 a 2/10. El presupuesto es compartido, por lo que esta observación no constituye una medición aislada de todos los intentos del proveedor.
+
+La aprobación de SM-13 corresponde al fallback y no confirma una generación exitosa de Gemini.
+
+#### Rate limiting y encabezados
+
+Se observaron límites de 10/minute para escrituras, 5/minute para eliminaciones y 3/minute para análisis IA.
+
+POST y PATCH mostraron consumo del contador de escrituras. DELETE mostró su límite correspondiente.
+
+La respuesta HTTP 409 de protección no incluyó los encabezados dinámicos observados en las operaciones exitosas.
+
+No se provocó deliberadamente HTTP 429 en producción. La comprobación de rechazo y recuperación se realizó en el entorno aislado.
+
+#### Conciliación final y logs
+
+La conciliación final confirmó:
+
+- 14/14 SKUs originales presentes.
+- 0 SKUs originales faltantes.
+- 0 productos adicionales en la captura final.
+- 0 SKUs duplicados.
+- Ausencia del producto temporal propio.
+- 9/9 productos críticos consistentes con los valores históricos comparados.
+
+Se revisaron 630 líneas de logs históricos de Render correspondientes al intervalo 2026-12-04 03:15:01 a 03:59:55 UTC. Se conciliaron las operaciones CRUD y el análisis IA; no se observaron respuestas HTTP 5xx en el extracto revisado. Los HTTP 409 y 404 del smoke fueron esperados. La conclusión no se extiende a otros intervalos.
+
+A las 03:54:40.077300406 UTC se registró una excepción ServerError durante el análisis de Gemini, seguida del fallback determinista y HTTP 200. La causa raíz del proveedor no fue determinada.
+
+#### Observaciones de ejecución
+
+- El primer validador de encabezados no admitía timestamps Unix decimales. La evidencia HTTP fue reconciliada sin repetir operaciones.
+- El primer validador de IA omitía MEDIUM. El resultado fue reconciliado contra el código, el esquema y las reglas documentadas.
+- Se observó latencia aproximada de 27 a 28 segundos en determinadas solicitudes. Es compatible con cold start, sin confirmar su causa.
+- El build de Vercel finalizó correctamente con advertencias no bloqueantes.
+- No se realizaron pruebas de carga ni agotamiento deliberado de recursos.
+
+La evaluación técnica y la aceptación de riesgos están completadas. E.4 emitió GO condicionado al alcance de portfolio.
 
 ## 29. Criterios de entrada y salida
 
@@ -1532,13 +1626,13 @@ Resultado: 42/42 PASS.
 
 Consultar el registro de SEC-02 en la sección 26 y el anexo correspondiente de [SECURITY.md](SECURITY.md).
 
-### Evidencias pendientes de producción
+### Evidencias de producción y controles residuales
 
-- Smoke testing del release v1.0.0.
-- Validación del rate limiter actualizado en Render.
-- Validación de permisos efectivos y RLS en ai_usage.
-- Verificación del presupuesto persistente de IA después de aplicar las restricciones.
-- Verificación de rutas SPA en el nuevo despliegue de Vercel.
+- Smoke testing v1.0.0: ejecución registrada en la sección 28, con restricciones explícitas.
+- Rate limiter: prueba aislada y evidencia de límites observados en Render; sin provocar HTTP 429 en producción.
+- Permisos efectivos y RLS en ai_usage: verificados mediante SQL de solo lectura.
+- Presupuesto persistente: conciliado mediante SM-13, PostgreSQL y reinicio natural confirmado por el responsable.
+- Rutas SPA en Vercel: 6/6 verificaciones adicionales aprobadas.
 
 
 Las evidencias deben corresponder al escenario que documentan.
@@ -1561,7 +1655,7 @@ No deben incluir credenciales, tokens, cadenas privadas de conexión ni informac
 | Timeout durante escritura | Mensajes y manejo de errores | La operación puede completarse en el servidor |
 | Datos históricos incompatibles | Validación y revisión preventiva | Sin migraciones versionadas |
 | Diferencias entre navegadores | Responsive Testing | Sin matriz exhaustiva cross-browser |
-| Acceso directo no autorizado a PostgreSQL | RLS, permisos restringidos y Data API deshabilitada | Rol de conexión con privilegios elevados y validación de ai_usage pendiente |
+| Acceso directo no autorizado a PostgreSQL | RLS, permisos restringidos y Data API deshabilitada | Rol de conexión con privilegios elevados; ai_usage verificada según alcance, sin auditoría exhaustiva |
 
 Los riesgos residuales corresponden al alcance de una demostración pública de portfolio.
 
@@ -1600,11 +1694,11 @@ Las verificaciones manuales del frontend obtuvieron 116/116 resultados satisfact
 
 Las verificaciones de seguridad de infraestructura asociadas a SEC-02 obtuvieron 42/42 resultados satisfactorios, incluyendo controles de RLS, permisos efectivos, permisos predeterminados, conectividad y acceso no autorizado a products.
 
-La validación definitiva de ai_usage permanece pendiente del despliegue.
+Las verificaciones posteriores al despliegue de ai_usage fueron conciliadas en 10.9.8.B y C.3: estructura, permisos efectivos, RLS, restricciones públicas y presupuesto persistente. SEC-02 queda técnicamente cerrado dentro del alcance evaluado.
 
 Los resultados aportan evidencia sobre el comportamiento de la aplicación dentro de los escenarios evaluados.
 
-La regresión automatizada definitiva y las verificaciones manuales locales fueron completadas satisfactoriamente. El smoke testing de producción permanece pendiente del despliegue de v1.0.0.
+La regresión automatizada definitiva y las verificaciones manuales locales fueron completadas satisfactoriamente. El smoke testing de producción fue ejecutado con alcance controlado. Sus resultados, restricciones y observaciones se registran en la sección 28. El Quality Gate final se cerró técnicamente con GO condicionado; consultar el registro de 10.9.8.E.
 
 El aseguramiento de calidad se considera una actividad continua que acompaña la evolución del proyecto.
 
@@ -1615,3 +1709,146 @@ El aseguramiento de calidad se considera una actividad continua que acompaña la
 - [Runbook operativo](RUNBOOK.md)
 - [Integración de inteligencia artificial](AI_USAGE.md)
 - [Seguridad y riesgos residuales](SECURITY.md)
+
+## Registro final de Quality Gate — 10.9.8.E
+
+Fecha de referencia: 2026-12-04.
+
+Versión: v1.0.0.
+Alcance: demostración pública de portfolio con datos ficticios.
+Rama: feat/production-deployment.
+Commit técnico: 224e93b384bfd4c69626f28acc5bdbdaa59cecc9.
+
+### Resultados consolidados
+
+- Regresión automatizada: 123/123 PASS.
+- Pruebas PostgreSQL incluidas en la regresión: 7/7 PASS.
+- Prueba aislada adicional QA-19/RL-05: 1/1 PASS.
+- Controles internos de dicha prueba: 18/18 PASS.
+- Verificaciones manuales históricas: 116/116 PASS.
+- Navegación y recarga SPA adicional: 6/6 PASS.
+- Responsive adicional: 12/12 PASS.
+- Smoke testing: 20/20 evaluados; 18 aprobados según alcance y 2 restringidos en producción, aprobados localmente.
+- SEC-02 histórico: 42/42 PASS.
+- Inspección SQL posterior: 18/18 controles ejecutados y conciliados.
+- Criterios de cierre técnico SEC-02: 6/6.
+- Riesgos residuales aceptados: 18/18.
+- Productos originales presentes en conciliación final: 14/14.
+- Productos temporales propios pendientes de limpieza: 0.
+
+Los resultados pertenecen a ejecuciones diferentes. No deben sumarse como una única suite.
+
+### Matriz de los 40 criterios
+
+| ID | Criterio | Evidencia | Estado definitivo |
+|---|---|---|---|
+| QG-01 | Regresión automatizada | 123/123 | PASS |
+| QG-02 | PostgreSQL | 7/7 | PASS |
+| QG-03 | Frontend manual | 116/116 | PASS |
+| QG-04 | Compilación definitiva | Vercel Ready | PASS |
+| QG-05 | Integridad y compatibilidad | Datos conciliados | PASS |
+| QG-06 | Smoke testing | 20/20 evaluados | PASS - SCOPE |
+| QG-07 | Limpieza propia | HTTP 404 y catálogo final | PASS |
+| QG-08 | Defectos bloqueantes conocidos | Evaluación A-D | PASS - SCOPE |
+| QG-09 | Versión funcional | v1.0.0 | PASS |
+| QG-10 | Commit frontend | 224e93b | PASS |
+| QG-11 | Commit backend | 224e93b | PASS |
+| QG-12 | APP_ENV | production | PASS |
+| QG-13 | DEBUG | false, historial confirmado | PASS |
+| QG-14 | Demo Mode | SM-06 | PASS |
+| QG-15 | Capacidad máxima | 50 | PASS |
+| QG-16 | Presupuesto diario | 10 | PASS |
+| QG-17 | Configuración y recuperación | CFG-01 a CFG-08, RR-04 | ACCEPTED WITH CONDITIONS |
+| QG-18 | Remediación products | SEC-02, 42/42 | PASS |
+| QG-19 | Existencia ai_usage | SQL-01 | PASS |
+| QG-20 | Estructura y restricciones | SQL-02 a SQL-04 | PASS |
+| QG-21 | Permisos PUBLIC | SQL-06 | PASS |
+| QG-22 | Permisos anon | SQL-07, RES-01 | PASS |
+| QG-23 | Permisos authenticated | SQL-08, RES-02 | PASS |
+| QG-24 | Conexión autorizada | SQL-05, CFG-02 | PASS - SCOPE |
+| QG-25 | RLS | SQL-10 | PASS |
+| QG-26 | Políticas y accesos | SQL-11 a SQL-13 | PASS - SCOPE |
+| QG-27 | Presupuesto persistente | SQL-14/15, EXT-04 | PASS - SCOPE |
+| QG-28 | SEC-02 | C.3, 6/6 | PASS - SCOPE |
+| QG-29 | CORS | SM-17/18 | PASS |
+| QG-30 | QA-19 y rate limiting | RL-05, SM-19 | PASS - SCOPE |
+| QG-31 | Protección de originales | SM-10 a SM-12 | PASS - SCOPE |
+| QG-32 | Estado público demo | SM-06 | PASS |
+| QG-33 | Contrato IA y fallback | SM-13 | PASS |
+| QG-34 | Logs | SM-20 | PASS - SCOPE |
+| QG-35 | Evidencias documentales | DOC-03/04 | PASS |
+| QG-36 | Integridad documental | CON-06 y auditorías | PASS |
+| QG-37 | Aceptación de riesgos | 18/18 | PASS |
+| QG-38 | Diff definitivo | R3.2, QGD-17 | PASS |
+| QG-39 | Documentación final | R3.2, QGD-18 | PASS |
+| QG-40 | GO/NO-GO | GO condicionado al alcance de portfolio | PASS - SCOPE |
+
+Baseline anterior a la aplicación documental: 36 PASS según alcance, 1 aceptación condicionada y 3 pendientes; 37/40 satisfechos o aceptados.
+
+E.3 verificó la aplicación e integridad documental mediante R3.2 (18/18). E.4 emitió GO condicionado al alcance de portfolio.
+
+### Matriz final de smoke testing
+
+18 escenarios aprobados según alcance y 2 restringidos en producción y aprobados localmente (SM-10 y SM-11). La sección 28 conserva la matriz histórica de ejecución anterior a la conciliación de logs; su fila SM-20 queda supersedida por esta matriz final.
+
+| ID | Validación | Estado |
+|---|---|---|
+| SM-01 | Health check | PASS: HTTP 200, entorno production |
+| SM-02 | Swagger UI | PASS: documentación y OpenAPI disponibles |
+| SM-03 | Dashboard | PASS: disponible |
+| SM-04 | Catálogo | PASS: catálogo accesible |
+| SM-05 | Inventario crítico | PASS: 5 productos con stock bajo y 4 agotados |
+| SM-06 | Estado y configuración demo | PASS: capacidad 50, presupuesto 10, 14 SKUs protegidos |
+| SM-07 | Creación de producto de prueba | PASS: HTTP 201 |
+| SM-08 | Edición de producto de prueba | PASS: HTTP 200 |
+| SM-09 | Eliminación de producto de prueba | PASS: HTTP 204 y posterior HTTP 404 |
+| SM-10 | Protección de edición | PASS local; no ejecutado sobre originales en producción |
+| SM-11 | Protección de eliminación | PASS local; no ejecutado sobre originales en producción |
+| SM-12 | Rechazo de SKU reservado | PASS: HTTP 409 sobre producto temporal propio |
+| SM-13 | Análisis IA | PASS: fallback válido, 9/9 recomendaciones |
+| SM-14 | Descarga CSV | PASS: 9 registros y 7 columnas |
+| SM-15 | Recarga de rutas SPA | PASS: 6/6 verificaciones |
+| SM-16 | Diseño móvil | PASS: 12/12 verificaciones |
+| SM-17 | CORS | PASS: origen de producción autorizado |
+| SM-18 | Encabezados de respuesta | PASS con alcance limitado: CORS y encabezados dinámicos observados |
+| SM-19 | Rate limiting | PASS con alcance limitado: evidencia local y límites observados en producción |
+| SM-20 | Revisión de logs y limpieza | PASS: logs históricos conciliados y limpieza confirmada dentro del alcance |
+
+### Limitaciones de evidencia
+
+SM-10 y SM-11 no se ejecutaron contra productos originales en producción. SM-19 no provocó deliberadamente HTTP 429 público. La validación de rechazo y recuperación se realizó en un entorno aislado.
+
+SM-13 confirma un fallback válido, no una generación exitosa de Gemini. El error ServerError está registrado; su causa raíz no fue determinada.
+
+SM-20 incluye revisión histórica de logs y conciliación posterior del catálogo. No implica ausencia de errores fuera del intervalo revisado.
+
+El rol postgres se confirmó en la configuración de conexión; no se consultó directamente una sesión activa del backend.
+
+El reinicio natural entre SM-13 y la inspección SQL fue confirmado por el responsable mediante logs. Su timestamp exacto y extracto no fueron incorporados al registro de evidencias.
+
+No se realizó un ensayo de recuperación. Consultar SECURITY.md y RUNBOOK.md para la aceptación de riesgos y las condiciones de recuperación.
+
+No se identificaron defectos bloqueantes conocidos dentro del alcance evaluado.
+
+## Decisión definitiva — 10.9.8.E.4
+
+Fecha: 2026-12-04. GO — CONDITIONAL para demostración pública de portfolio con datos ficticios. NO-GO para uso comercial real o datos sensibles.
+
+40/40 criterios satisfechos o aceptados: 39 aprobados según alcance y 1 condicionado (QG-17 / RR-04). QG-40 registra la decisión, no una segunda aceptación de riesgo. No implica cobertura total ni ausencia absoluta de defectos.
+
+| ID | Condición obligatoria |
+|---|---|
+| GC-01 | Solo datos ficticios |
+| GC-02 | Demo Mode activo |
+| GC-03 | Capacidad máxima 50 |
+| GC-04 | Presupuesto persistente de 10 reservas diarias |
+| GC-05 | Protección de 14 SKUs originales |
+| GC-06 | Permisos restringidos y RLS |
+| GC-07 | Data API deshabilitada |
+| GC-08 | Rate limiting, CORS y proxy validados |
+| GC-09 | APP_ENV=production y DEBUG=false |
+| GC-10 | Excluir rollback ordinario a 633d68a |
+| GC-11 | Aplicar REC-01 a REC-12 en recuperación |
+| GC-12 | Reevaluar ante cambios sustanciales o ampliación de alcance |
+
+No se repitieron pruebas ni se autorizan operaciones Git de escritura, recuperación o publicación mediante esta decisión.
